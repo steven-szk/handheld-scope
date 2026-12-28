@@ -3,8 +3,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Handheld Scope: 3D mock-up</title>
-<h1>Handheld Scope</h1>
-<p>Drag to rotate. Concept mock-up, 108 x 66 x 24 mm.</p>
 <style>
 body{margin:0 auto;max-width:1100px;padding:20px;font-family:system-ui,sans-serif;color:#23262b;background:#fff}
 h1{font-size:22px;margin:0}
@@ -15,91 +13,171 @@ p{margin:4px 0 0;color:#5b6068;font-size:14px}
 .bar button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid #c9ccd1;border-radius:6px;background:#f6f6f4;cursor:pointer}
 .bar button[aria-pressed=true]{background:#e2703a;border-color:#e2703a;color:#fff}
 </style>
-<canvas id="v" role="img" aria-label="Handheld oscilloscope with a large screen on the left, a 25 mm knob lying sideways in a notch at the top right, and six keys below the knob"></canvas>
+<h1>Handheld Scope</h1>
+<p>Drag to rotate. Concept mock-up, 110 x 67 x 24 mm, two-piece case.</p>
+<canvas id="v" role="img" aria-label="Handheld oscilloscope with a large screen on the left, a 25 mm knob lying sideways in a notch at the top right, six keys below the knob, a ribbed power slider on the left side and a small charging light above the screen"></canvas>
 <div class="bar">
-<button type="button" id="b1">Front</button>
-<button type="button" id="b2">Knob</button>
-<button type="button" id="b7">Screen edge</button>
-<button type="button" id="b3">USB side</button>
-<button type="button" id="b6">SD side</button>
-<button type="button" id="b4" aria-pressed="false">See inside</button>
-<button type="button" id="b5" aria-pressed="false">Press knob</button>
-<label for="rk">Roll knob</label><input type="range" id="rk" min="0" max="360" step="12" value="0" style="flex:1;min-width:120px">
+<button type="button" id="front">Front</button>
+<button type="button" id="back">Back</button>
+<button type="button" id="left">Power and USB side</button>
+<button type="button" id="right">SD side</button>
+<button type="button" id="knob">Knob</button>
+<button type="button" id="edge">Screen edge</button>
+<button type="button" id="open" aria-pressed="false">Open back cover</button>
+<button type="button" id="inside" aria-pressed="false">See inside</button>
+<button type="button" id="ribbon" aria-pressed="false">Screen ribbon</button>
+<button type="button" id="power" aria-pressed="false">Power switch</button>
+<button type="button" id="charge">Charging light: off</button>
+<button type="button" id="press" aria-pressed="false">Press knob</button>
+<label for="roll">Roll knob</label><input type="range" id="roll" min="0" max="360" step="12" value="0" style="flex:1;min-width:120px">
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
-var cv=document.getElementById('v'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});
+// Units are mm: x right, y up, z toward the user. Sizes match layout_check.py.
+var $=function(i){return document.getElementById(i);};
+var cv=$('v'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,1,2000),G=new THREE.Group();
-G.position.set(-54,-33,-12);S.add(G);
+G.position.set(-55,-33.5,-12);S.add(G);
 S.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,0.7));
-var L=new THREE.DirectionalLight(0xffffff,0.5);L.position.set(90,140,180);S.add(L);
-var L2=new THREE.DirectionalLight(0xffffff,0.25);L2.position.set(-120,-60,-80);S.add(L2);
+function light(i,x,y,z){var l=new THREE.DirectionalLight(0xffffff,i);l.position.set(x,y,z);S.add(l);}
+light(0.5,90,140,180);light(0.3,-120,60,-160);
 function M(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.65,metalness:0.05},o||{}));}
+var shell=M(0xdcd6c8),dark=M(0x23262b),orange=M(0xe2703a),gray=M(0x8d9198),metal=M(0xc9ccd1,{metalness:0.15,roughness:0.4}),pcb=M(0x15171a),
+    gold=M(0xd9a83f,{metalness:0.1,roughness:0.4}),bat=M(0x4c7fb8),green=M(0x2c8f8a),white=M(0xf1efe8),glass=M(0x101318,{roughness:0.35}),steel=M(0x3b3f45,{metalness:0.3,roughness:0.35});
+function grp(p){var g=new THREE.Group();p.add(g);return g;}
+var SH=grp(G),IN=grp(G),CV=grp(G),SC=grp(G),FT=grp(G);
 function B(p,a,m){var g=new THREE.Mesh(new THREE.BoxGeometry(a[3]-a[0],a[4]-a[1],a[5]-a[2]),m);g.position.set((a[0]+a[3])/2,(a[1]+a[4])/2,(a[2]+a[5])/2);p.add(g);return g;}
-function RP(pts){var s=new THREE.Shape(),n=pts.length;for(var i=0;i<n;i++){var p=pts[i],a=pts[(i+n-1)%n],b=pts[(i+1)%n],r=p[2];
+function cyl(p,r,h,m,x,y,z,ax,n){var g=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,n||40),m);if(ax==='x')g.rotation.z=Math.PI/2;if(ax==='z')g.rotation.x=Math.PI/2;g.position.set(x,y,z);p.add(g);return g;}
+function post(p,r,z0,z1,m,c,n){return cyl(p,r,z1-z0,m,c[0],c[1],(z0+z1)/2,'z',n);}
+// Polygon with rounded corners: points are [x, y, radius]
+function RP(pts,K){var s=new (K||THREE.Shape)(),n=pts.length;for(var i=0;i<n;i++){var p=pts[i],a=pts[(i+n-1)%n],b=pts[(i+1)%n],r=p[2]||0.01;
 var u=[a[0]-p[0],a[1]-p[1]],w=[b[0]-p[0],b[1]-p[1]],lu=Math.hypot(u[0],u[1]),lw=Math.hypot(w[0],w[1]);
 var s1=[p[0]+u[0]/lu*r,p[1]+u[1]/lu*r],s2=[p[0]+w[0]/lw*r,p[1]+w[1]/lw*r];
 if(i===0)s.moveTo(s1[0],s1[1]);else s.lineTo(s1[0],s1[1]);s.quadraticCurveTo(p[0],p[1],s2[0],s2[1]);}s.closePath();return s;}
-var shell=M(0xdcd6c8),dark=M(0x23262b),orange=M(0xe2703a),gray=M(0x8d9198),metal=M(0xc9ccd1,{metalness:0.15,roughness:0.4}),pcb=M(0x15171a),gold=M(0xd9a83f,{metalness:0.1,roughness:0.4}),bat=M(0x4c7fb8),green=M(0x2c8f8a),shell2=M(0xf1efe8),glass=M(0x101318,{roughness:0.35});
-var cs=RP([[0,0,6],[108,0,6],[108,38,2.5],[88,38,1.5],[88,66,2.5],[0,66,6]]);
-cs.holes.push(new THREE.Path([[9.26,6.67],[9.26,56.43],[83.5,56.43],[83.5,6.67]].map(function(p){return new THREE.Vector2(p[0],p[1]);})));
-var cg=new THREE.ExtrudeGeometry(cs,{depth:22.4,bevelEnabled:true,bevelSize:0.8,bevelThickness:0.8,bevelOffset:-0.8,bevelSegments:3,curveSegments:8});
-var cm=new THREE.Mesh(cg,shell);cm.position.z=0.8;G.add(cm);
-B(G,[8.3,5.7,0,84.5,57.4,1],shell);
-B(G,[2.6,4.3,20.85,85.6,58.8,23.1],metal);B(G,[3.2,4.9,23,85,58.2,23.2],glass);B(G,[3.4,5.2,23.1,7.4,57.9,23.22],M(0x24508f));
+function EX(p,shape,z0,z1,m){var g=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:z1-z0,bevelEnabled:false,curveSegments:16}),m);g.position.z=z0;p.add(g);return g;}
+// Plate whose outer edge is rounded over 0.8 mm on both faces; zm is its middle
+function CAP(p,shape,zm,m){var g=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:0.01,bevelEnabled:true,bevelSize:0.8,bevelThickness:0.8,bevelOffset:-0.8,bevelSegments:4,curveSegments:16}),m);g.position.z=zm;p.add(g);return g;}
+function hole(shape,x,y,r){var h=new THREE.Path();h.absarc(x,y,r,0,Math.PI*2,false);shape.holes.push(h);}
+var OUT=[[0,0,6],[110,0,6],[110,38.6,2.5],[90,38.6,1.5],[90,67,2.5],[0,67,6]];
+var EY=51.9,KR=12.5,KZ=12,SW=44.5,SZ=15.3,DA=32,BT=23.5,UA=15,SD=20.5,BN=[16,39,62],SCR=[[5.3,5.3],[104.7,5.3],[5.3,61.7],[84.7,62.2]];
+
+// Shell: front and middle in one piece
+var fs=RP(OUT);fs.holes.push(RP([[10.15,6.13],[10.15,55.89],[84.39,55.89],[84.39,6.13]],THREE.Path));CAP(SH,fs,23.2,shell);
+// The walls leave a gap at the slider and at the microSD slot; those two pieces follow below
+var LOW=[[0,SW-7],[0,0,6],[110,0,6],[110,SD-10],[108,SD-10],[108,2,4],[2,2,4],[2,SW-7]];
+[LOW,[[110,SD+10],[110,38.6,2.5],[90,38.6,1.5],[90,67,2.5],[0,67,6],[0,SW+7],[2,SW+7],[2,65,4],[88.2,65,1],[88.2,36.6,1],[108,36.6,1],[108,SD+10]]].forEach(function(w){EX(SH,RP(w),16.05,23.2,shell);});
+// Pill outline, and extrusion along x for the left wall and the slider (shape is drawn in y, z)
+function pill(K,x,y,hl,r){var s=new (K||THREE.Shape)();s.absarc(x+hl-r,y,r,-Math.PI/2,Math.PI/2,false);s.absarc(x-hl+r,y,r,Math.PI/2,Math.PI*1.5,false);s.closePath();return s;}
+function EXX(p,s,x0,x1,m,b){var o={depth:x1-x0-2*(b||0),bevelEnabled:!!b,curveSegments:20};if(b)Object.assign(o,{bevelSize:b,bevelThickness:b,bevelOffset:-b,bevelSegments:3});
+var g=new THREE.Mesh(new THREE.ExtrudeGeometry(s,o),m);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));g.position.x=x0+(b||0);p.add(g);return g;}
+[[0,0.5,0.45],[0.5,2,0]].forEach(function(a){var w=RP([[SW-7.1,2],[SW+7.1,2],[SW+7.1,23.2],[SW-7.1,23.2]]);w.holes.push(pill(THREE.Path,SW,SZ,5.05+a[2],1.9+a[2]));EXX(SH,w,a[0],a[1],shell);});
+// microSD slot at the bottom of a 2 mm deep finger recess
+[[108,110,2,8,4],[106,108,11.4,6.6,0.9]].forEach(function(a){var w=RP([[SD-10.1,a[2]],[SD+10.1,a[2]],[SD+10.1,23.2],[SD-10.1,23.2]]);w.holes.push(pill(THREE.Path,SD,15.9,a[3],a[4]));EXX(SH,w,a[0],a[1],shell);});
+[LOW,[[9.6,67],[0,67,6],[0,SW+7],[2,SW+7],[2,65,4],[9.6,65]],
+ [[110,SD+10],[110,38.6,2.5],[90,38.6,1.5],[90,EY-3.8],[88.2,EY-3.8],[88.2,36.6],[108,36.6,1],[108,SD+10]],
+ [[90,EY+3.8],[90,67,2.5],[68.4,67],[68.4,65],[88.2,65,1],[88.2,EY+3.8]],
+ [[22.4,65],[32.6,65],[32.6,67],[22.4,67]],[[45.4,65],[55.6,65],[55.6,67],[45.4,67]]].forEach(function(w){EX(SH,RP(w),2,16.05,shell);});
+function upright(p,s){var g=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:2,bevelEnabled:false,curveSegments:24}),shell);g.rotation.x=Math.PI/2;g.position.y=67;p.add(g);}
+BN.forEach(function(c){var s=new THREE.Shape();s.moveTo(c+6.4,9.65);s.lineTo(c+6.4,16.05);s.lineTo(c-6.4,16.05);s.lineTo(c-6.4,9.65);s.absarc(c,9.65,6.4,Math.PI,0,true);upright(SH,s);
+ var t=new THREE.Shape(),a=0.217;t.moveTo(c-6.25,2);t.lineTo(c+6.25,2);t.lineTo(c+6.25,8.27);t.absarc(c,9.65,6.4,-a,-Math.PI+a,true);upright(CV,t);});
+SCR.forEach(function(c){post(SH,2.9,3.4,13,shell,c);post(SH,1.8,3.35,7.4,gold,c);post(SH,1.2,3.3,7.4,dark,c);});
+[[1.9,2.4,5.3,8.2],[2.4,1.9,8.2,5.3],[104.7,2.4,108.1,8.2],[101.8,1.9,107.6,5.3],[1.9,58.8,5.3,64.6],[2.4,61.7,8.2,65.1],[84.7,59.3,88.3,65.1],[81.8,62.2,88.3,65.1]].forEach(function(a){B(SH,[a[0],a[1],3.4,a[2],a[3],13],shell);});
+
+// Back cover, screws and feet
+var cp=RP(OUT);SCR.forEach(function(c){hole(cp,c[0],c[1],2.9);});CAP(CV,cp,0.8,shell);
+var cb=RP(OUT);SCR.forEach(function(c){hole(cb,c[0],c[1],2.5);});EX(CV,cb,0.8,1.82,shell);
+var seam=RP([[0.35,0.35,5.7],[109.65,0.35,5.7],[109.65,38.25,2.2],[89.65,38.25,1.8],[89.65,66.65,2.2],[0.35,66.65,5.7]]);
+seam.holes.push(RP([[0.9,66.1,5.2],[89.1,66.1,1.8],[89.1,37.7,2.3],[109.1,37.7,1.8],[109.1,0.9,5.2],[0.9,0.9,5.2]],THREE.Path));EX(CV,seam,1.8,2.02,dark);
+SCR.forEach(function(c){var r=new THREE.Shape();r.absarc(c[0],c[1],3.2,0,Math.PI*2,false);hole(r,c[0],c[1],2.5);EX(CV,r,0.5,0.85,shell);post(CV,2.6,2,3.4,shell,c);});
+[[2.2,10,3.4,57],[10,2.2,100,3.4],[106.6,10,107.8,35]].forEach(function(a){B(CV,[a[0],a[1],2,a[2],a[3],3.4],shell);});
+B(CV,[88.2,EY-3.6,1.9,90,EY+3.6,KZ-3.8],shell);
+[[27.5,51.5,2],[50.5,51.5,2],[82,20.5,2],[6.4,54.5,1.7]].forEach(function(a){post(CV,a[2],2,16.9,shell,a);});
+SCR.forEach(function(c){post(SC,2.35,0.55,2,steel,c);post(SC,1.25,2,8,steel,c);post(SC,0.85,0.5,0.6,M(0x0c0d0f),c,6);post(FT,3.5,-1,0.45,dark,c);});
+
+// Bare GMT035-03 screen: metal back, white frame, glass
+B(IN,[2.7,3.3,20.4,87.62,58.72,20.7],metal);B(IN,[2.7,3.3,20.7,87.62,58.72,23.1],white);B(IN,[4.45,4.53,23,85.79,57.49,23.2],glass);
+// Its ribbon folds behind it, goes through a slot in the main board and into the socket on the back. Paths are drawn in x, z
+function RB(pts,y0,y1){var p=new THREE.SplineCurve(pts.map(function(a){return new THREE.Vector2(a[0],a[1]);})).getPoints(60),l=[],r=[];
+p.forEach(function(q,i){var a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],n=Math.hypot(b.x-a.x,b.y-a.y),u=-(b.y-a.y)/n*0.15,w=(b.x-a.x)/n*0.15;l.push([q.x+u,q.y+w]);r.unshift([q.x-u,q.y-w]);});
+var s=new THREE.Shape();l.concat(r).forEach(function(q,i){if(i)s.lineTo(q[0],q[1]);else s.moveTo(q[0],q[1]);});s.closePath();
+var g=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false}),gold);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,-1,0)));g.position.y=y1;IN.add(g);}
+RB([[4.6,22.5],[2.8,22.3],[2.35,21.4],[2.8,20.35],[4.6,20.2],[14.1,20.2]],9.01,50.31);RB([[14,20.2],[22,20.2],[28.6,20.1],[30.2,19.3],[32,16.6],[33.6,15.9],[36,15.85],[42,15.85]],20.63,41.13);
+B(IN,[39.6,17.58,15,45.6,44.18,16.9],white);B(IN,[43.4,18.2,14.8,45.7,43.56,15.3],dark);
 function tex(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);var t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
+// Draw text centred on its visible shape, not on the font's line height
+function mid(g,t,x,y){g.textAlign='left';g.textBaseline='alphabetic';var m=g.measureText(t);g.fillText(t,x+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);}
 function PL(w,h,x,y,z,t){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);G.add(m);return m;}
-PL(73.44,48.96,46.38,31.55,23.25,tex(1080,720,function(c,w,h){c.fillStyle='#0b1016';c.fillRect(0,0,w,h);c.strokeStyle='#24313d';c.lineWidth=2;
+var SCN=PL(73.44,48.96,47.27,31.01,23.25,tex(1080,720,function(c,w,h){c.fillStyle='#0b1016';c.fillRect(0,0,w,h);c.strokeStyle='#24313d';c.lineWidth=2;
 for(var i=1;i<10;i++){c.beginPath();c.moveTo(i*w/10,60);c.lineTo(i*w/10,h-70);c.stroke();}for(var j=0;j<=8;j++){var y=60+j*(h-130)/8;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
 c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#ffd24a';c.beginPath();for(var x=0;x<=w;x+=4){var q=208-110.6*Math.sin(x/w*Math.PI*6);if(x)c.lineTo(x,q);else c.moveTo(x,q);}c.stroke();
 c.strokeStyle='#4fc3e8';c.beginPath();for(x=0;x<=w;x+=2){q=Math.sin(x/w*Math.PI*6+1e-6)>=0?442:564;if(x)c.lineTo(x,q);else c.moveTo(x,q);}c.stroke();
 c.font='500 34px sans-serif';c.fillStyle='#7fe0a0';c.fillText('RUN',18,42);c.fillStyle='#ffd24a';c.fillText('CH1 1 V',130,42);c.fillStyle='#4fc3e8';c.fillText('CH2 2 V',300,42);c.fillStyle='#9fb4c8';c.fillText('100 us/div',w-200,42);c.fillStyle='#ffd24a';c.fillText('3.000 kHz  3.00 Vpp',18,h-24);c.fillStyle='#4fc3e8';c.fillText('3.000 kHz  3.30 Vpp',560,h-24);}));
-var names=[['MENU','CH'],['MODE','TRIG'],['RUN','AUTO']],ys=[10,20.5,31],xs=[91.4,101];
-for(var r=0;r<3;r++)for(var k=0;k<2;k++){(function(n,x,y){var s=RP([[x-3.9,y-4.25,1.8],[x+3.9,y-4.25,1.8],[x+3.9,y+4.25,1.8],[x-3.9,y+4.25,1.8]]);
-var m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:1.2,bevelEnabled:true,bevelSize:0.4,bevelThickness:0.4,bevelOffset:-0.4,bevelSegments:2}),n==='RUN'?orange:gray);m.position.z=23.6;G.add(m);
-PL(7.8,3.9,x,y,25.25,tex(256,128,function(c,w,h){c.fillStyle='#ffffff';c.font='500 62px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n,w/2,h/2);}));})(names[r][k],xs[k],ys[r]);}
-var K=new THREE.Group();K.position.set(90,52,12);G.add(K);
-var ks=new THREE.Shape(),N=72;for(var i=0;i<=N;i++){var a=i/N*Math.PI*2,rr=i%2?12.5:11.9;if(i)ks.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);else ks.moveTo(rr,0);}
+
+// Keys
+var names=[['MENU','CH'],['MODE','TRIG'],['RUN','AUTO']],ys=[11.3,21.5,31.7],xs=[92.6,101.8];
+names.forEach(function(row,r){row.forEach(function(n,k){var x=xs[k],y=ys[r],s=RP([[x-3.7,y-4.25,1.8],[x+3.7,y-4.25,1.8],[x+3.7,y+4.25,1.8],[x-3.7,y+4.25,1.8]]);
+var m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:1.2,bevelEnabled:true,bevelSize:0.4,bevelThickness:0.4,bevelOffset:-0.4,bevelSegments:2}),n==='RUN'?orange:gray);m.position.z=23.6;G.add(m);var q=x-0.6*k;B(IN,[q-2.25,y-2.25,18.5,q+2.25,y+2.25,22],dark);
+PL(7.4,3.7,x,y,25.25,tex(256,128,function(c,w,h){c.fillStyle='#ffffff';c.font='500 62px sans-serif';mid(c,n,w/2,h/2);}));});});
+
+// Knob
+var K=grp(G);K.position.set(92,EY,KZ);
+var ks=new THREE.Shape(),N=72;for(var i=0;i<=N;i++){var a=i/N*Math.PI*2,rr=i%2?KR:KR-0.6;if(i)ks.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);else ks.moveTo(rr,0);}
 var KM=new THREE.Mesh(new THREE.ExtrudeGeometry(ks,{depth:13.8,bevelEnabled:true,bevelSize:0.6,bevelThickness:0.6,bevelOffset:-0.6,bevelSegments:2}),orange);KM.position.z=0.6;
-var KR=new THREE.Group();KR.add(KM);KR.rotation.y=Math.PI/2;var KS=new THREE.Group();KS.add(KR);K.add(KS);
+var KS=grp(K),KG=grp(KS);KG.add(KM);KG.rotation.y=Math.PI/2;
 var dot=new THREE.Mesh(new THREE.BoxGeometry(0.4,5,1.4),M(0xffffff));dot.position.set(15.1,7.5,0);KS.add(dot);
-function cyl(p,r,h,m,x,y,z,ax){var g=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40),m);if(ax==='x')g.rotation.z=Math.PI/2;if(ax==='z')g.rotation.x=Math.PI/2;g.position.set(x,y,z);p.add(g);return g;}
-[[16,M(0xd9b23a)],[38,M(0x3a9ec2)],[60,orange]].forEach(function(b){cyl(G,7.2,1.2,b[1],b[0],66.6,9.65);cyl(G,6.2,3,metal,b[0],68.6,9.65);cyl(G,4.8,13,metal,b[0],75.5,9.65);cyl(G,0.9,3.4,metal,b[0],78,9.65,'x').scale.set(1,3.4,1);});
-[[10,8],[96,8],[10,58],[80,58]].forEach(function(f){var c=cyl(G,4,1,dark,f[0],f[1],-0.5);c.rotation.x=Math.PI/2;});
-function TX(t,x,y,w,c,r){var m=PL(w,3.2,x,y,24.06,tex(Math.round(w*40),128,function(g,W,H){g.fillStyle=c||'#4a4d52';g.font='500 84px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2);}));if(r)m.rotation.z=r;}
-TX('CH1',16,61,10,'#8f6f0c');TX('CH2',38,61,10,'#1f7391');TX('GEN',60,61,10,'#c2551f');TX('DATA',4.6,32,11,0,Math.PI/2);TX('UART',4.6,15,11,0,Math.PI/2);TX('SD',106.2,20,8,0,-Math.PI/2);
-B(G,[-0.15,27.4,13.7,0.6,36.6,16.9],dark);B(G,[-0.15,10.4,13.7,0.6,19.6,16.9],dark);cyl(G,0.8,0.8,dark,0.25,23.5,15.3,'x');B(G,[107.4,13.5,14.6,108.15,26.5,16.6],dark);
-var I=new THREE.Group();G.add(I);I.visible=false;
-var ps=RP([[4,3,2],[104,3,2],[104,35.5,1],[75.9,35.5,0.2],[75.9,43,0.2],[73.4,43,0.2],[73.4,63,1],[4,63,2]]);
-var pm=new THREE.Mesh(new THREE.ExtrudeGeometry(ps,{depth:1.6,bevelEnabled:false}),pcb);pm.position.z=16.9;I.add(pm);
-B(I,[3.6,18.8,18.9,24,44.3,19.3],gold);B(I,[26,16.3,14.9,31.4,46.8,16.9],shell2);
-B(I,[75.9,36,4.5,77.5,61,18.5],pcb);
-B(I,[77.5,45,6,85,59,18],green);
-cyl(I,3.5,5,metal,87.5,52,12,'x');cyl(I,3,12.5,metal,91.2,52,12,'x');
-B(I,[5,5,2.5,65,45,8.5],bat);B(I,[9.2,48,2.4,22.8,64,16.9],metal);B(I,[31.2,48,2.4,44.8,64,16.9],metal);B(I,[53.2,48,2.4,66.8,64,16.9],metal);
-B(I,[2.5,27.4,13.7,10.5,36.6,16.9],metal);B(I,[2.5,10.4,13.7,10.5,19.6,16.9],metal);B(I,[3,21.2,13.4,6.9,25.8,16.9],gold);B(I,[90,12.5,14.9,105,27.5,16.9],metal);
-B(I,[36,28,15.7,46,38,16.9],dark);B(I,[50,30,15.9,55,35,16.9],dark);B(I,[50,22,15.9,55,27,16.9],dark);
-var th=0.42,ph=0.42,D=250;
+
+// Connectors, labels, side openings, power lever
+BN.forEach(function(x,i){var m=[M(0xd9b23a),M(0x3a9ec2),orange][i];cyl(IN,6.2,2,metal,x,66,9.65);cyl(IN,7.2,1.2,m,x,67.6,9.65);cyl(IN,6.2,3,metal,x,69.6,9.65);cyl(IN,4.8,13,metal,x,76.5,9.65);cyl(IN,0.9,3.4,metal,x,79,9.65,'x').scale.set(1,3.4,1);});
+function TX(t,x,y,w,c,r){var m=PL(w,3.2,x,y,24.06,tex(Math.round(w*40),128,function(g,W,H){g.fillStyle=c||'#4a4d52';g.font='500 84px sans-serif';mid(g,t,W/2,H/2);}));if(r)m.rotation.z=r;}
+var LX=78.3,LY=61.45;TX('CH1',BN[0],LY,10,'#8f6f0c');TX('CH2',BN[1],LY,10,'#1f7391');TX('GEN',BN[2],LY,10,'#c2551f');TX('POWER',5.1,SW,13,0,Math.PI/2);TX('DATA',5.1,DA,11,0,Math.PI/2);TX('UART',5.1,UA,11,0,Math.PI/2);
+[DA,UA].forEach(function(y){B(SH,[-0.12,y-4.6,13.7,0.6,y+4.6,16.9],dark);});cyl(SH,0.8,0.8,dark,0.29,BT,15.3,'x');EXX(SH,pill(null,SD,15.9,6.6,0.9),106.2,107.7,dark);
+// Power slider: printed cap with ribs, moves 1.6 mm, drives the small switch behind it
+var SL=grp(G);EXX(SL,pill(null,SW,SZ,4,1.7),-0.6,2.15,orange,0.35);B(SL,[2.15,SW-6.25,SZ-2.8,2.85,SW+6.25,SZ+2.8],orange);
+[-1.75,0.8].forEach(function(a){B(SL,[2.85,SW+a,14.6,4.2,SW+a+0.95,17.4],orange);});B(SL,[3,SW-0.65,15.7,4.45,SW+0.65,16.7],white);
+[-2,-1,0,1,2].forEach(function(a){cyl(SL,0.27,2.3,orange,-0.6,SW+a,SZ,'z',16);});SL.position.y=-0.8;
+// Charging light: clear pill in the front, and a USB plug that shows while it is lit
+var LM=new THREE.MeshBasicMaterial({color:0xf6f7f8}),LG=EX(G,pill(null,LX,LY,2.5,0.8),19.6,24.1,LM);EX(G,pill(null,LX,LY,3,1.35),19.6,22,LM);
+var HL=PL(17,11,LX,LY,24.13,tex(170,110,function(c,w,h){c.scale(1,h/w);var g=c.createRadialGradient(w/2,w/2,4,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,255,255,0.75)');g.addColorStop(0.35,'rgba(255,255,255,0.3)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,w);}));HL.visible=false;HL.material.depthWrite=false;HL.renderOrder=1;
+PL(2.4,3.2,LX-4.6,LY,24.15,tex(96,128,function(c){c.fillStyle='#4a4d52';c.beginPath();[[56,6],[18,72],[44,72],[36,122],[78,50],[50,50]].forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.fill();})).renderOrder=2;
+var PG=grp(G);EXX(PG,pill(null,DA,SZ,6,3.1),-19,-0.5,dark,0.6);cyl(PG,1.8,40,dark,-39,DA,SZ,'x');PG.visible=false;
+
+// Main board and parts
+var mb=RP([[4,SW-2.8,0.2],[4,9,0.8],[9,9,0.8],[9,4,0.8],[101.4,4,0.8],[101.4,8.6,0.8],[104,8.6,0.8],[104,36.2,1],[77.9,36.2,0.2],[77.9,43.4,0.2],[75.4,43.4,0.2],[75.4,61,0.4],[80.4,61,0.5],[80.4,64,0.5],[9,64,0.8],[9,58,0.8],[4,58,0.8],[4,SW+2.8,0.2],[5,SW+2.8,0.2],[5,SW-2.8,0.2]]);
+mb.holes.push(RP([[28.5,19.63,1],[34,19.63,1],[34,42.13,1],[28.5,42.13,1]],THREE.Path));EX(IN,mb,16.9,18.5,pcb);B(IN,[LX-0.8,LY-0.15,18.5,LX+0.8,LY+1.35,19.1],white);
+B(IN,[77.9,EY-14.9,KZ-7.5,79.5,EY+8.7,18.5],pcb);B(IN,[79.5,EY-7,KZ-6,87,EY+7,KZ+6],green);cyl(IN,3.5,5,metal,89.5,EY,KZ,'x');cyl(IN,3,12.5,metal,93.2,EY,KZ,'x');
+var BA=B(IN,[9.4,5,2.5,69.4,45,8.5],bat);BN.forEach(function(x){B(IN,[x-6.8,49,2.4,x+6.8,65,16.9],metal);});
+B(IN,[2.5,DA-4.6,13.7,10.5,DA+4.6,16.9],metal);B(IN,[2.5,UA-4.6,13.7,10.5,UA+4.6,16.9],metal);B(IN,[3,BT-2.3,13.4,6.9,BT+2.3,16.9],gold);B(IN,[90,SD-7.5,14.9,105,SD+7.5,16.9],metal);
+B(IN,[4.45,SW-3.35,15.5,7.25,SW+3.35,16.9],metal);[-2.25,-0.75,2.25].forEach(function(a){B(IN,[7.2,SW+a-0.25,16.7,8.3,SW+a+0.25,16.9],gold);});
+B(IN,[50,27,15.7,60,37,16.9],dark);B(IN,[64,33,15.9,69,38,16.9],dark);B(IN,[64,25,15.9,69,30,16.9],dark);
+
+var th,ph,D,T=new THREE.Vector3();
 function draw(){var w=cv.clientWidth||680,h=cv.clientHeight||420;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
 var d=D*Math.max(1,1.55/C.aspect);C.position.set(d*Math.sin(th)*Math.cos(ph),d*Math.sin(ph),d*Math.cos(th)*Math.cos(ph));C.lookAt(T);R.render(S,C);}
-var T=new THREE.Vector3(0,2,0);
-function view(a,b,d,t){th=a;ph=b;D=d;T.set(t[0],t[1],t[2]);draw();}
+function view(a,b,d,x,y,z){th=a;ph=b;D=d;T.set(x,y,z);draw();}
+function flip(b){var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);return on;}
 var drag=null;
 cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',function(e){if(!drag)return;th-=(e.clientX-drag[0])*0.008;ph=Math.max(-1.45,Math.min(1.45,ph+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];draw();});
 cv.addEventListener('pointerup',function(){drag=null;});
-var $=function(i){return document.getElementById(i);};
-$('b1').onclick=function(){view(0,0.02,250,[0,7,0]);};
-$('b2').onclick=function(){view(0.7,0.5,130,[36,16,0]);};
-$('b7').onclick=function(){view(0.75,0.5,62,[27,21,12]);};
-$('b3').onclick=function(){view(-0.95,0.22,240,[0,4,0]);};
-$('b6').onclick=function(){view(1.0,0.2,240,[0,4,0]);};
-$('b4').onclick=function(){var on=!I.visible;I.visible=on;shell.transparent=on;shell.opacity=on?0.16:1;shell.depthWrite=!on;shell.needsUpdate=true;this.setAttribute('aria-pressed',on);draw();};
-$('b5').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';K.position.x=on?89:90;this.setAttribute('aria-pressed',on);draw();};
-$('rk').oninput=function(){KS.rotation.x=this.value*Math.PI/180;draw();};
+$('front').onclick=function(){view(0,0.02,253,0,7,0);};
+$('back').onclick=function(){view(Math.PI-0.45,0.3,253,0,5,0);};
+$('left').onclick=function(){view(-0.95,0.22,243,0,4,0);};
+$('right').onclick=function(){view(1,0.2,243,0,4,0);};
+$('knob').onclick=function(){view(0.7,0.5,131,37,16.5,0);};
+$('edge').onclick=function(){view(0.75,0.5,62,27,20,12);};
+$('open').onclick=function(){var on=flip(this);CV.position.z=on?-44:0;SC.position.z=on?-66:0;FT.position.z=on?-80:0;if(on)view(Math.PI-0.95,0.3,333,0,0,-30);else view(Math.PI-0.45,0.3,253,0,5,0);};
+// Take off the cover and the battery to show how the screen ribbon reaches its socket
+$('ribbon').onclick=function(){var on=flip(this);BA.visible=CV.visible=SC.visible=FT.visible=!on;if(on)view(Math.PI+0.5,0.4,150,-12,-2,0);else view(Math.PI-0.45,0.3,253,0,5,0);};
+$('inside').onclick=function(){var on=flip(this);shell.transparent=on;shell.opacity=on?0.16:1;shell.depthWrite=!on;shell.needsUpdate=true;draw();};
+$('power').onclick=function(){SL.position.y=flip(this)?0.8:-0.8;view(-1.05,0.25,105,-49,8,2);};
+var CS=[['off',0xf6f7f8],['charging',0xff8a1f],['full',0x2fd06a],['fault',0xff3b30]],ci=0;
+function lamp(i){ci=i;LM.color.set(CS[i][1]);HL.material.color.set(CS[i][1]);HL.visible=PG.visible=i>0;$('charge').textContent='Charging light: '+CS[i][0];}
+$('charge').onclick=function(){lamp((ci+1)%4);if(Math.cos(th)<0.3||D<200)view(-0.5,0.3,253,-6,5,0);else draw();};
+$('press').onclick=function(){K.position.x=flip(this)?91:92;draw();};
+$('roll').oninput=function(){KS.rotation.x=this.value*Math.PI/180;draw();};
 window.addEventListener('resize',draw);
-view(0.42,0.42,255,[0,5,0]);
+view(0.42,0.42,258,0,5,0);
 })();
 </script>
