@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handheld Scope: 3D mock-up</title>
+<h1>Handheld Scope</h1>
+<p>Drag to rotate. Concept mock-up, 108 x 66 x 24 mm.</p>
+<style>
+body{margin:0 auto;max-width:1100px;padding:20px;font-family:system-ui,sans-serif;color:#23262b;background:#fff}
+h1{font-size:22px;margin:0}
+p{margin:4px 0 0;color:#5b6068;font-size:14px}
+#v{width:100%;height:min(68vh,620px);display:block;touch-action:none;cursor:grab}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;align-items:center}
+.bar label{font-size:14px;color:#5b6068}
+.bar button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid #c9ccd1;border-radius:6px;background:#f6f6f4;cursor:pointer}
+.bar button[aria-pressed=true]{background:#e2703a;border-color:#e2703a;color:#fff}
+</style>
+<canvas id="v" role="img" aria-label="Handheld oscilloscope with a large screen on the left, a 25 mm knob lying sideways in a notch at the top right, and six keys below the knob"></canvas>
+<div class="bar">
+<button type="button" id="b1">Front</button>
+<button type="button" id="b2">Knob</button>
+<button type="button" id="b7">Screen edge</button>
+<button type="button" id="b3">USB side</button>
+<button type="button" id="b6">SD side</button>
+<button type="button" id="b4" aria-pressed="false">See inside</button>
+<button type="button" id="b5" aria-pressed="false">Press knob</button>
+<label for="rk">Roll knob</label><input type="range" id="rk" min="0" max="360" step="12" value="0" style="flex:1;min-width:120px">
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var cv=document.getElementById('v'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,1,2000),G=new THREE.Group();
+G.position.set(-54,-33,-12);S.add(G);
+S.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,0.7));
+var L=new THREE.DirectionalLight(0xffffff,0.5);L.position.set(90,140,180);S.add(L);
+var L2=new THREE.DirectionalLight(0xffffff,0.25);L2.position.set(-120,-60,-80);S.add(L2);
+function M(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.65,metalness:0.05},o||{}));}
+function B(p,a,m){var g=new THREE.Mesh(new THREE.BoxGeometry(a[3]-a[0],a[4]-a[1],a[5]-a[2]),m);g.position.set((a[0]+a[3])/2,(a[1]+a[4])/2,(a[2]+a[5])/2);p.add(g);return g;}
+function RP(pts){var s=new THREE.Shape(),n=pts.length;for(var i=0;i<n;i++){var p=pts[i],a=pts[(i+n-1)%n],b=pts[(i+1)%n],r=p[2];
+var u=[a[0]-p[0],a[1]-p[1]],w=[b[0]-p[0],b[1]-p[1]],lu=Math.hypot(u[0],u[1]),lw=Math.hypot(w[0],w[1]);
+var s1=[p[0]+u[0]/lu*r,p[1]+u[1]/lu*r],s2=[p[0]+w[0]/lw*r,p[1]+w[1]/lw*r];
+if(i===0)s.moveTo(s1[0],s1[1]);else s.lineTo(s1[0],s1[1]);s.quadraticCurveTo(p[0],p[1],s2[0],s2[1]);}s.closePath();return s;}
+var shell=M(0xdcd6c8),dark=M(0x23262b),orange=M(0xe2703a),gray=M(0x8d9198),metal=M(0xc9ccd1,{metalness:0.15,roughness:0.4}),pcb=M(0x15171a),gold=M(0xd9a83f,{metalness:0.1,roughness:0.4}),bat=M(0x4c7fb8),green=M(0x2c8f8a),shell2=M(0xf1efe8),glass=M(0x101318,{roughness:0.35});
+var cs=RP([[0,0,6],[108,0,6],[108,38,2.5],[88,38,1.5],[88,66,2.5],[0,66,6]]);
+cs.holes.push(new THREE.Path([[9.26,6.67],[9.26,56.43],[83.5,56.43],[83.5,6.67]].map(function(p){return new THREE.Vector2(p[0],p[1]);})));
+var cg=new THREE.ExtrudeGeometry(cs,{depth:22.4,bevelEnabled:true,bevelSize:0.8,bevelThickness:0.8,bevelOffset:-0.8,bevelSegments:3,curveSegments:8});
+var cm=new THREE.Mesh(cg,shell);cm.position.z=0.8;G.add(cm);
+B(G,[8.3,5.7,0,84.5,57.4,1],shell);
+B(G,[2.6,4.3,20.85,85.6,58.8,23.1],metal);B(G,[3.2,4.9,23,85,58.2,23.2],glass);B(G,[3.4,5.2,23.1,7.4,57.9,23.22],M(0x24508f));
+function tex(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);var t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
+function PL(w,h,x,y,z,t){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);G.add(m);return m;}
+PL(73.44,48.96,46.38,31.55,23.25,tex(1080,720,function(c,w,h){c.fillStyle='#0b1016';c.fillRect(0,0,w,h);c.strokeStyle='#24313d';c.lineWidth=2;
+for(var i=1;i<10;i++){c.beginPath();c.moveTo(i*w/10,60);c.lineTo(i*w/10,h-70);c.stroke();}for(var j=0;j<=8;j++){var y=60+j*(h-130)/8;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#ffd24a';c.beginPath();for(var x=0;x<=w;x+=4){var q=208-110.6*Math.sin(x/w*Math.PI*6);if(x)c.lineTo(x,q);else c.moveTo(x,q);}c.stroke();
+c.strokeStyle='#4fc3e8';c.beginPath();for(x=0;x<=w;x+=2){q=Math.sin(x/w*Math.PI*6+1e-6)>=0?442:564;if(x)c.lineTo(x,q);else c.moveTo(x,q);}c.stroke();
+c.font='500 34px sans-serif';c.fillStyle='#7fe0a0';c.fillText('RUN',18,42);c.fillStyle='#ffd24a';c.fillText('CH1 1 V',130,42);c.fillStyle='#4fc3e8';c.fillText('CH2 2 V',300,42);c.fillStyle='#9fb4c8';c.fillText('100 us/div',w-200,42);c.fillStyle='#ffd24a';c.fillText('3.000 kHz  3.00 Vpp',18,h-24);c.fillStyle='#4fc3e8';c.fillText('3.000 kHz  3.30 Vpp',560,h-24);}));
+var names=[['MENU','CH'],['MODE','TRIG'],['RUN','AUTO']],ys=[10,20.5,31],xs=[91.4,101];
+for(var r=0;r<3;r++)for(var k=0;k<2;k++){(function(n,x,y){var s=RP([[x-3.9,y-4.25,1.8],[x+3.9,y-4.25,1.8],[x+3.9,y+4.25,1.8],[x-3.9,y+4.25,1.8]]);
+var m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:1.2,bevelEnabled:true,bevelSize:0.4,bevelThickness:0.4,bevelOffset:-0.4,bevelSegments:2}),n==='RUN'?orange:gray);m.position.z=23.6;G.add(m);
+PL(7.8,3.9,x,y,25.25,tex(256,128,function(c,w,h){c.fillStyle='#ffffff';c.font='500 62px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n,w/2,h/2);}));})(names[r][k],xs[k],ys[r]);}
+var K=new THREE.Group();K.position.set(90,52,12);G.add(K);
+var ks=new THREE.Shape(),N=72;for(var i=0;i<=N;i++){var a=i/N*Math.PI*2,rr=i%2?12.5:11.9;if(i)ks.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);else ks.moveTo(rr,0);}
+var KM=new THREE.Mesh(new THREE.ExtrudeGeometry(ks,{depth:13.8,bevelEnabled:true,bevelSize:0.6,bevelThickness:0.6,bevelOffset:-0.6,bevelSegments:2}),orange);KM.position.z=0.6;
+var KR=new THREE.Group();KR.add(KM);KR.rotation.y=Math.PI/2;var KS=new THREE.Group();KS.add(KR);K.add(KS);
+var dot=new THREE.Mesh(new THREE.BoxGeometry(0.4,5,1.4),M(0xffffff));dot.position.set(15.1,7.5,0);KS.add(dot);
+function cyl(p,r,h,m,x,y,z,ax){var g=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40),m);if(ax==='x')g.rotation.z=Math.PI/2;if(ax==='z')g.rotation.x=Math.PI/2;g.position.set(x,y,z);p.add(g);return g;}
+[[16,M(0xd9b23a)],[38,M(0x3a9ec2)],[60,orange]].forEach(function(b){cyl(G,7.2,1.2,b[1],b[0],66.6,9.65);cyl(G,6.2,3,metal,b[0],68.6,9.65);cyl(G,4.8,13,metal,b[0],75.5,9.65);cyl(G,0.9,3.4,metal,b[0],78,9.65,'x').scale.set(1,3.4,1);});
+[[10,8],[96,8],[10,58],[80,58]].forEach(function(f){var c=cyl(G,4,1,dark,f[0],f[1],-0.5);c.rotation.x=Math.PI/2;});
+function TX(t,x,y,w,c,r){var m=PL(w,3.2,x,y,24.06,tex(Math.round(w*40),128,function(g,W,H){g.fillStyle=c||'#4a4d52';g.font='500 84px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2);}));if(r)m.rotation.z=r;}
+TX('CH1',16,61,10,'#8f6f0c');TX('CH2',38,61,10,'#1f7391');TX('GEN',60,61,10,'#c2551f');TX('DATA',4.6,32,11,0,Math.PI/2);TX('UART',4.6,15,11,0,Math.PI/2);TX('SD',106.2,20,8,0,-Math.PI/2);
+B(G,[-0.15,27.4,13.7,0.6,36.6,16.9],dark);B(G,[-0.15,10.4,13.7,0.6,19.6,16.9],dark);cyl(G,0.8,0.8,dark,0.25,23.5,15.3,'x');B(G,[107.4,13.5,14.6,108.15,26.5,16.6],dark);
+var I=new THREE.Group();G.add(I);I.visible=false;
+var ps=RP([[4,3,2],[104,3,2],[104,35.5,1],[75.9,35.5,0.2],[75.9,43,0.2],[73.4,43,0.2],[73.4,63,1],[4,63,2]]);
+var pm=new THREE.Mesh(new THREE.ExtrudeGeometry(ps,{depth:1.6,bevelEnabled:false}),pcb);pm.position.z=16.9;I.add(pm);
+B(I,[3.6,18.8,18.9,24,44.3,19.3],gold);B(I,[26,16.3,14.9,31.4,46.8,16.9],shell2);
+B(I,[75.9,36,4.5,77.5,61,18.5],pcb);
+B(I,[77.5,45,6,85,59,18],green);
+cyl(I,3.5,5,metal,87.5,52,12,'x');cyl(I,3,12.5,metal,91.2,52,12,'x');
+B(I,[5,5,2.5,65,45,8.5],bat);B(I,[9.2,48,2.4,22.8,64,16.9],metal);B(I,[31.2,48,2.4,44.8,64,16.9],metal);B(I,[53.2,48,2.4,66.8,64,16.9],metal);
+B(I,[2.5,27.4,13.7,10.5,36.6,16.9],metal);B(I,[2.5,10.4,13.7,10.5,19.6,16.9],metal);B(I,[3,21.2,13.4,6.9,25.8,16.9],gold);B(I,[90,12.5,14.9,105,27.5,16.9],metal);
+B(I,[36,28,15.7,46,38,16.9],dark);B(I,[50,30,15.9,55,35,16.9],dark);B(I,[50,22,15.9,55,27,16.9],dark);
+var th=0.42,ph=0.42,D=250;
+function draw(){var w=cv.clientWidth||680,h=cv.clientHeight||420;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
+var d=D*Math.max(1,1.55/C.aspect);C.position.set(d*Math.sin(th)*Math.cos(ph),d*Math.sin(ph),d*Math.cos(th)*Math.cos(ph));C.lookAt(T);R.render(S,C);}
+var T=new THREE.Vector3(0,2,0);
+function view(a,b,d,t){th=a;ph=b;D=d;T.set(t[0],t[1],t[2]);draw();}
+var drag=null;
+cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',function(e){if(!drag)return;th-=(e.clientX-drag[0])*0.008;ph=Math.max(-1.45,Math.min(1.45,ph+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];draw();});
+cv.addEventListener('pointerup',function(){drag=null;});
+var $=function(i){return document.getElementById(i);};
+$('b1').onclick=function(){view(0,0.02,250,[0,7,0]);};
+$('b2').onclick=function(){view(0.7,0.5,130,[36,16,0]);};
+$('b7').onclick=function(){view(0.75,0.5,62,[27,21,12]);};
+$('b3').onclick=function(){view(-0.95,0.22,240,[0,4,0]);};
+$('b6').onclick=function(){view(1.0,0.2,240,[0,4,0]);};
+$('b4').onclick=function(){var on=!I.visible;I.visible=on;shell.transparent=on;shell.opacity=on?0.16:1;shell.depthWrite=!on;shell.needsUpdate=true;this.setAttribute('aria-pressed',on);draw();};
+$('b5').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';K.position.x=on?89:90;this.setAttribute('aria-pressed',on);draw();};
+$('rk').oninput=function(){KS.rotation.x=this.value*Math.PI/180;draw();};
+window.addEventListener('resize',draw);
+view(0.42,0.42,255,[0,5,0]);
+})();
+</script>
