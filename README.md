@@ -20,7 +20,7 @@
 - [Power slider and charging light](#power-slider-and-charging-light)
 - [Two-piece case](#two-piece-case)
 - [Parts by JLCPCB library](#parts-by-jlcpcb-library)
-  - [Extended library: 34 part types](#extended-library-34-part-types)
+  - [Extended library: 32 part types](#extended-library-32-part-types)
     - [Front of the board](#front-of-the-board)
     - [Back of the board](#back-of-the-board)
   - [Basic library](#basic-library)
@@ -217,7 +217,7 @@ The slots for the BNC connectors and the knob shaft are open toward the back. Th
 
 JLCPCB charges a fee for every *extended* part type it has to load, 20 yuan per type and order at the time of writing, and none for *basic* parts. The classes below come from the part data in the schematic (December 2026) and can change, so check them again when ordering. The C numbers are LCSC part numbers.
 
-### Extended library: 34 part types
+### Extended library: 32 part types
 
 The front is the side with the screen and the keys. The sides come from the board layout, which is still in progress. No part type is used on both sides.
 
@@ -241,7 +241,7 @@ The front is the side with the screen and the keys. The sides come from the boar
 
 #### Back of the board
 
-23 part types. The BNC connectors, the BOOT button and the knob encoder are through-hole parts.
+21 part types. The BNC connectors, the BOOT button and the knob encoder are through-hole parts.
 
 | Ref | Part | Use | LCSC |
 |---|---|---|---|
@@ -265,8 +265,6 @@ The front is the side with the screen and the keys. The sides come from the boar
 | J2 | TYPE-C-31-M-12 | USB-C connector | C165948 |
 | J7 | FPC-05FB-40PH20 | 40-pin screen socket | C2856837 |
 | J1 | WAFER-PH2.0-2PWB | Battery connector | C3029440 |
-| C103, C203 | 120 pF, 0603 | Input divider | C327221 |
-| R102, R202 | 430 kΩ, 0805 | Input divider | C17692 |
 | CT1, CT2 | STC3MA06-T1, 2–6 pF | Trimmers for the input dividers | C22468120 |
 
 The TP4056 is listed as a *preferred* extended part, which may be free of the fee.
@@ -284,7 +282,7 @@ The TP4056 is listed as a *preferred* extended part, which may be free of the fe
 
 The part data in the schematic gives no class for the AO3401A. A [public copy of the JLCPCB list](https://cdfer.github.io/jlcpcb-parts-database/) has it as basic.
 
-All other resistors and capacitors are basic too: 189 parts of 36 types.
+All other resistors and capacitors are basic too: 191 parts of 37 types.
 
 <details>
 <summary>Resistors and capacitors from the basic library</summary>
@@ -312,9 +310,10 @@ All other resistors and capacitors are basic too: 189 parts of 36 types.
 | 10 kΩ | 0402 | R9, R15, R701 | C25744 |
 | 75 kΩ | 0603 | R14 | C23242 |
 | 100 kΩ | 0402 | R3, R4, R10, R103, R111, R112, R203, R211, R212, R801 | C25741 |
-| 470 kΩ | 0805 | R101, R201 | C17709 |
+| 1 MΩ | 0603 | R101, R201 | C22935 |
 | 10 pF | 0402 | C110, C210 | C32949 |
-| 10 pF | 0603 | C102, C202 | C1634 |
+| 12 pF | 0603 | C102, C202 | C38523 |
+| 150 pF | 0603 | C103, C203 | C1594 |
 | 15 pF | 0402 | C47, C48 | C1548 |
 | 22 pF | 0402 | C113, C213, C612 | C1555 |
 | 47 pF | 0402 | C611 | C1567 |
