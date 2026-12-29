@@ -282,7 +282,7 @@ The TP4056 is listed as a *preferred* extended part, which may be free of the fe
 
 The part data in the schematic gives no class for the AO3401A. A [public copy of the JLCPCB list](https://cdfer.github.io/jlcpcb-parts-database/) has it as basic.
 
-All other resistors and capacitors are basic too: 191 parts of 37 types.
+All other resistors and capacitors are basic too: 197 parts of 38 types.
 
 <details>
 <summary>Resistors and capacitors from the basic library</summary>
@@ -310,10 +310,11 @@ All other resistors and capacitors are basic too: 191 parts of 37 types.
 | 10 kΩ | 0402 | R9, R15, R701 | C25744 |
 | 75 kΩ | 0603 | R14 | C23242 |
 | 100 kΩ | 0402 | R3, R4, R10, R103, R111, R112, R203, R211, R212, R801 | C25741 |
-| 1 MΩ | 0603 | R101, R201 | C22935 |
+| 300 kΩ | 0603 | R101, R102, R120, R201, R202, R220 | C23024 |
 | 10 pF | 0402 | C110, C210 | C32949 |
-| 12 pF | 0603 | C102, C202 | C38523 |
-| 150 pF | 0603 | C103, C203 | C1594 |
+| 10 pF | 0603 | C102, C202 | C1634 |
+| 20 pF | 0603 | C114, C214 | C1648 |
+| 100 pF | 0603 | C103, C203 | C14858 |
 | 15 pF | 0402 | C47, C48 | C1548 |
 | 22 pF | 0402 | C113, C213, C612 | C1555 |
 | 47 pF | 0402 | C611 | C1567 |
