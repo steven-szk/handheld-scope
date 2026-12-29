@@ -4,7 +4,28 @@
 
 <img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
-> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, a parts shortlist and the pin tables from the schematic. The schematic is drawn and the circuit board is being laid out. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets.
+> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn and the circuit board is being laid out. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
+
+## Contents
+
+- [Why](#why)
+- [Planned features](#planned-features)
+- [Layout](#layout)
+- [Keys](#keys)
+- [Screen](#screen)
+- [Pin use](#pin-use)
+  - [Microcontroller (U1, RP2350B)](#microcontroller-u1-rp2350b)
+  - [Port expander (U23, MCP23017)](#port-expander-u23-mcp23017)
+- [Power supplies](#power-supplies)
+- [Power slider and charging light](#power-slider-and-charging-light)
+- [Two-piece case](#two-piece-case)
+- [Parts by JLCPCB library](#parts-by-jlcpcb-library)
+  - [Extended library: 35 part types](#extended-library-35-part-types)
+  - [Basic library](#basic-library)
+- [Try the 3D mock-up](#try-the-3d-mock-up)
+- [Check that the parts fit](#check-that-the-parts-fit)
+- [Safety](#safety)
+- [Next steps](#next-steps)
 
 ## Why
 
@@ -16,13 +37,12 @@ The goal is an oscilloscope small enough to hold in one hand that is still pleas
 - **Signal generator** on its own BNC, up to about 1 MHz, plus a 1 kHz square wave for adjusting 10X probes
 - **Four modes:** oscilloscope, FFT, voltmeter and signal generator
 - **Roller knob:** roll it with your thumb, press it from the side
-- **Two USB-C ports, both charge the battery:** one for firmware and waveform data, one for serial debugging
+- **One USB-C port** for charging, firmware and waveform data
 - **Firmware update by drag and drop:** hold a key while switching on, and the scope shows up as a USB drive
 - **Key lights:** CH1 lights up yellow and CH2 blue while the channel is on, RUN lights up orange while the scope is running
 - **Battery icon** on the screen
-- **microSD card** for saving waveforms
 - **Power slider** on the left side. The charger sits ahead of it, so the battery still charges while the scope is off
-- **RGB charging light** above the screen: orange while charging, green when full, red for a charging fault. The charger chip drives it, so it also works while the scope is off
+- **RGB charging light** above the screen: red while charging, green when full. The charger chip drives it, so it also works while the scope is off
 
 ## Layout
 
@@ -37,8 +57,8 @@ The goal is an oscilloscope small enough to hold in one hand that is still pleas
 | Screen | Bare 3.5" panel, 84.9 × 55.4 mm, plugged straight into the circuit board |
 | Front | Screen, charging light, keys: CH1, CH2, RUN, AUTO, MODE, TRIG |
 | Top | CH1, CH2 and GEN BNC connectors |
-| Left side | Power slider, USB-C for data, BOOT pinhole, USB-C for serial |
-| Right side | Knob, microSD in a small finger recess |
+| Left side | Power slider, USB-C, BOOT pinhole |
+| Right side | Knob |
 
 The screen has no metal bezel. A thin rim of the printed case covers its edge instead, so in this design the glass sits only 0.8 mm below the surface.
 
@@ -91,18 +111,18 @@ The datasheet is in this repo: [datasheet/GMT035-03.pdf](datasheet/GMT035-03.pdf
 
 Taken from the schematic. All signals are 3.3 V.
 
-### Core board (U1, Waveshare Core2350B)
+### Microcontroller (U1, RP2350B)
 
 | GPIO | Signal | Direction | Use |
 |---|---|---|---|
 | GP0–GP7 | LCD_DB0–LCD_DB7 | Out | Screen data, 8-bit parallel bus |
-| GP8–GP15 | DAC_D0–DAC_D7 | Out | Signal generator data |
-| GP16 | DAC_CLK | Out | Signal generator clock |
-| GP17 | LCD_WR | Out | Screen write strobe |
-| GP18 | LCD_DC | Out | Screen command or data |
+| GP8 | LCD_WR | Out | Screen write strobe |
+| GP9 | LCD_DC | Out | Screen command or data |
+| GP10–GP17 | DAC_D0–DAC_D7 | Out | Signal generator data |
+| GP18 | DAC_CLK | Out | Signal generator clock |
 | GP19–GP28 | CH1_D0–CH1_D9 | In | Channel 1 converter data |
 | GP29–GP38 | CH2_D0–CH2_D9 | In | Channel 2 converter data |
-| GP39 | TRIG_SEL | Out | Trigger source: low = CH1, high = CH2. Also lights the LED on the core board |
+| GP39 | TRIG_SEL | Out | Trigger source: low = CH1, high = CH2 |
 | GP40 | SDA | In/out | I²C data for U23 and U16 |
 | GP41 | SCL | Out | I²C clock for U23 and U16 |
 | GP42 | ENC_A | In | Knob, contact A |
@@ -110,11 +130,11 @@ Taken from the schematic. All signals are 3.3 V.
 | GP44 | TRIG | In | Trigger comparator |
 | GP45 | VBAT_SNS | Analog in | Half of the battery voltage |
 | GP46 | ENC_B | In | Knob, contact B |
-| GP47 | – | – | Kept free: the core boards with PSRAM use it to select that chip |
+| GP47 | – | – | Not connected |
 
 47 of the 48 GPIO pins are in use. The screen data sits on GP0–GP7 in this order because the 8-bit bus for this chip in the Arduino_GFX library expects it there.
 
-Other pins of the core board: USB D+ and D− go to the USB-C port, BOOTSEL goes to the BOOT button, and 3V3 is fed by our own regulator, so 3V3_EN is tied to ground to switch the regulator on the core board off. VBUS, RUN, SWDIO, SWCLK and ADC_VREF are not connected.
+Other pins: USB D+ and D− go to the USB-C port, the six QSPI pins go to the flash chip U7, and the BOOT button pulls the flash select line low. RUN, SWDIO and SWCLK are not connected.
 
 ### Port expander (U23, MCP23017)
 
@@ -143,11 +163,43 @@ The keys and the knob push connect to ground, so the firmware has to switch on t
 
 The second chip on the I²C bus is U16, an MCP4728 that sets the position of both channels, the trigger level and the generator amplitude.
 
+## Power supplies
+
+Two sources feed the scope: USB-C (5 V) and one lithium battery cell. While USB is plugged in, the scope runs from USB and the battery charges. The voltages below are design values and have not been measured yet.
+
+```mermaid
+flowchart LR
+  USB["USB-C, 5 V"] --> U2["U2 TP4056<br>charger"] --> BAT["Battery<br>3.0–4.2 V"]
+  USB -- D3 --> SW["Q3<br>power switch"]
+  BAT -- Q2 --> SW
+  SW --> U4["U4 MT3608<br>+5 V"]
+  U4 --> U3["U3 AMS1117<br>+3V3 digital"]
+  U4 --> U5["U5 AMS1117<br>+3V3A analog"]
+  U4 --> L4["L4 filter<br>+5VA"]
+  U4 --> U6["U6 TPS60400<br>−5VA"]
+  U3 --> U1["RP2350B, own converter<br>1.1 V core"]
+```
+
+| Net | Voltage | Made by | Used for |
+|---|---|---|---|
+| VCHG | 5 V | USB-C connector J2 | Charger U2, charging light, and the whole scope while USB is plugged in |
+| VBAT | 3.0–4.2 V | Battery, charged by U2 (TP4056) at about 0.6 A | The scope without USB, battery level measurement |
+| VSYS | USB minus the drop across D3, or the battery voltage | D3 and Q2, which pick the source | Input of the power switch |
+| VSW | Same as VSYS while switched on | Q3, controlled by the slider SW2 | Boost converter U4 |
+| +5V | About 5.1 V | U4 (MT3608 boost converter) with L2 and D7 | U3, U5 and U6, screen backlight (about 90 mA), lights of CH2, AUTO, MODE and TRIG |
+| +5VA | About 5.1 V | +5V through the filter L4 | Positive supply of the amplifiers U10, U12 and U19 |
+| −5VA | About −5 V | U6 (TPS60400 charge pump) with the filter L3 | Negative supply of the amplifiers and of the gain switches U11 and U13, so that they can handle signals below 0 V |
+| +3V3 | 3.3 V | U3 (AMS1117-3.3) | Microcontroller U1, flash U7, port expander U23, screen logic, digital side of the converters U14, U15 and U18, coupling switches K1 and K2, lights of CH1 and RUN |
+| +3V3A | 3.3 V | U5 (AMS1117-3.3) | Analog side of the converters U14, U15 and U18, gain switches U11 and U13, U16, trigger comparator U17, input protection |
+| +1V1 | 1.1 V | Converter inside the RP2350B with L5 | Core of the microcontroller |
+
+There are two 3.3 V supplies so that the fast switching of the microcontroller adds less noise to the measurement.
+
 ## Power slider and charging light
 
-| Power slider | Charging light: charging, full, fault |
+| Power slider | Charging light |
 |---|---|
-| <img src="images/switch.png" width="330" alt="Close-up of the ribbed orange power slider in a rounded opening on the left side"> | <img src="images/light.png" width="470" alt="The small light above the screen, shown in orange, green and red"> |
+| <img src="images/switch.png" width="330" alt="Close-up of the ribbed orange power slider in a rounded opening on the left side"> | <img src="images/light.png" width="470" alt="The small light above the screen, shown in several colours"> |
 
 The slider is a printed cap that moves a small surface-mount switch behind the case wall. A lip on the inside keeps the cap in place and hides the opening. The light is one RGB LED behind a clear insert in the front of the case.
 
@@ -159,24 +211,109 @@ The front and the side walls are one printed piece, and the back cover is the ot
 
 The slots for the BNC connectors and the knob shaft are open toward the back. The screen goes in first, tilted, then the power slider. The finished circuit board drops straight in while the screen ribbon is guided through its slot, and the ribbon is plugged in from the back. The battery goes in last. Posts on the cover press on the back of the board, and a strip of foam is needed between the board and the screen.
 
-## Main parts
+## Parts by JLCPCB library
 
-This is a shortlist and may still change. The C numbers are LCSC part numbers.
+JLCPCB charges a fee for every *extended* part type it has to load, 20 yuan per type and order at the time of writing, and none for *basic* parts. The classes below come from the part data in the schematic (December 2026) and can change, so check them again when ordering. The C numbers are LCSC part numbers.
 
-| Job | Part |
-|---|---|
-| Microcontroller | RP2350B on a Waveshare Core2350B board |
-| Analog-to-digital converter | 2 × MS9280, 10-bit (C1509021), one for each channel |
-| Signal generator | MS9708 8-bit DAC (C1509022) |
-| Screen | GMT035-03 bare panel, 3.5", 480 × 320, ST7365P or ST7796 driver, without touch panel |
-| Screen socket | X05A20H40G (C528055) or FPC-05FB-40PH20 (C2856837): 40 pins, 0.5 mm pitch, 2 mm high, contacts on both sides |
-| Knob | ALPS EC11E15244B2 encoder with push switch (C470754) |
-| Battery charging | BQ25185DLHR (C19725033), LM66200DRLR to combine the two USB ports (C3235556) |
-| USB to serial | CH343P (C2846043) |
-| Port expander for keys, lights and analog switches | MCP23017-E/SO (C47023) |
-| Power switch | MSK12C02 slide switch, 50 mA (C431540). It only turns the main regulator on and off and does not carry the full current |
-| Charging light | XL-1615RGBC-RF common-anode RGB LED, 1.6 × 1.5 mm (C965840), driven by the STAT1 and STAT2 pins of the charger |
-| Connectors | BNC-KWE-6 (C20415789), TYPE-C-31-M-12 (C165948) |
+### Extended library: 35 part types
+
+| Ref | Part | Use | LCSC |
+|---|---|---|---|
+| U1 | RP2350B | Microcontroller | C42415655 |
+| X1 | ABM8-272-T3, 12 MHz | Crystal for the microcontroller | C20625731 |
+| L5 | FTC201610S3R3MBCA, 3.3 µH | Inductor for the 1.1 V core supply | C5832345 |
+| U14, U15 | MS9280 | 10-bit converter, one per channel | C1509021 |
+| U18 | MS9708 | 8-bit converter of the signal generator | C1509022 |
+| U10, U12, U19 | OPA2810IDR | Amplifiers for both channels and the generator | C1849413 |
+| U11, U13 | 74HC4053D | Gain and trigger source switches | C5647 |
+| U16 | MCP4728 | Sets channel position, trigger level and generator amplitude | C478093 |
+| U17 | TLV3201 | Trigger comparator | C105188 |
+| K1, K2 | TLP172GM | AC/DC coupling switches | C261926 |
+| U23 | MCP23017-E/SO | Port expander for keys, lights and analog switches | C47023 |
+| U2 | TP4056 | Battery charger | C16581 |
+| U4 | MT3608 | 5 V boost converter | C84817 |
+| L2 | FXL0420-4R7-M, 4.7 µH | Inductor for the boost converter | C167208 |
+| U6 | TPS60400 | Makes −5 V | C9839 |
+| F1 | SMD1206P010TF, 100 mA | Resettable fuse at the generator output | C20981 |
+| D13 | SMAJ5.0CA | Surge protection at the generator output | C908809 |
+| D10, D12 | BAT54S | Protects the converter inputs | C47546 |
+| D5 | S4-3528RGBTA-A | Charging light | C2827321 |
+| D14 | XL-3216UYC, yellow | CH1 light | C965824 |
+| D15 | XL-3216UBC, blue | CH2 light | C965827 |
+| D16 | XL-3216UOC, orange | RUN light | C965823 |
+| D17–D19 | NCD1206W1, white | AUTO, MODE and TRIG lights | C130718 |
+| SW3–SW8 | SKPMAPE010 | The six keys | C110292 |
+| SW1 | TC-6615-5-260G | BOOT button | C2845270 |
+| SW2 | MSK12C02 | Power switch | C431540 |
+| SW9 | ED08905M-FE13C7.3-C10-2053 | Knob encoder with push switch | C42414315 |
+| J4–J6 | KH-BNC50-3511 | BNC connectors | C2837587 |
+| J2 | TYPE-C-31-M-12 | USB-C connector | C165948 |
+| J7 | FPC-05FB-40PH20 | 40-pin screen socket | C2856837 |
+| J1 | WAFER-PH2.0-2PWB | Battery connector | C3029440 |
+| C102, C202 | 10 pF, 1206 | Input divider | C107172 |
+| C103, C203 | 120 pF, 0603 | Input divider | C327221 |
+| R102, R202 | 430 kΩ, 0805 | Input divider | C17692 |
+| CT1, CT2 | STC3MA06-T1, 2–6 pF | Trimmers for the input dividers | C22468120 |
+
+The TP4056 is listed as a *preferred* extended part, which may be free of the fee.
+
+### Basic library
+
+| Ref | Part | Use | LCSC |
+|---|---|---|---|
+| U3, U5 | AMS1117-3.3 | Both 3.3 V regulators | C6186 |
+| U7 | W25Q128JVSIQ, 16 MB | Flash memory | C97521 |
+| D3, D7, D8 | SS34 | Schottky diodes in the power supplies | C8678 |
+| D9, D11 | BAV99 | Input protection | C2500 |
+| L3, L4 | GZ2012D601TF, 600 Ω | Ferrite beads that filter +5 V and −5 V | C1017 |
+| Q2, Q3 | AO3401A | Power path and power switch transistors | C15127 |
+
+The part data in the schematic gives no class for the AO3401A. A [public copy of the JLCPCB list](https://cdfer.github.io/jlcpcb-parts-database/) has it as basic.
+
+All other resistors and capacitors are basic too: 187 parts of 35 types.
+
+<details>
+<summary>Resistors and capacitors from the basic library</summary>
+
+| Value | Size | Ref | LCSC |
+|---|---|---|---|
+| 20 Ω | 1206 | R705 | C17955 |
+| 22 Ω | 0402 | R20, R21 | C25092 |
+| 33 Ω | 0402 | R22, R118, R218, R501, R551 | C25105 |
+| 47 Ω | 0805 | R612 | C17714 |
+| 100 Ω | 0402 | R604, R605 | C25076 |
+| 200 Ω | 0402 | R107, R117, R207, R217 | C25087 |
+| 220 Ω | 0402 | R809, R811 | C25091 |
+| 390 Ω | 0603 | R810, R812–R814 | C23151 |
+| 470 Ω | 0402 | R105, R205 | C25117 |
+| 510 Ω | 0402 | R109, R113, R114, R119, R209, R213, R214, R219 | C25123 |
+| 1 kΩ | 0402 | R6, R7, R11, R18, R19, R104, R110, R204, R210, R581, R603, R606, R608, R610, R611, R702–R704 | C11702 |
+| 1.5 kΩ | 0402 | R116, R216 | C25867 |
+| 1.8 kΩ | 0603 | R106, R206, R602 | C4177 |
+| 2 kΩ | 0402 | R5, R108, R208 | C4109 |
+| 2.2 kΩ | 0402 | R1, R2 | C25879 |
+| 3.3 kΩ | 0402 | R607, R609 | C25890 |
+| 4.7 kΩ | 0402 | R115, R215, R601 | C25900 |
+| 5.1 kΩ | 0402 | R16, R17 | C25905 |
+| 10 kΩ | 0402 | R9, R15, R701 | C25744 |
+| 75 kΩ | 0603 | R14 | C23242 |
+| 100 kΩ | 0402 | R3, R4, R10, R103, R111, R112, R203, R211, R212, R801 | C25741 |
+| 470 kΩ | 0805 | R101, R201 | C17709 |
+| 10 pF | 0402 | C110, C210 | C32949 |
+| 15 pF | 0402 | C47, C48 | C1548 |
+| 22 pF | 0402 | C113, C213, C612 | C1555 |
+| 47 pF | 0402 | C611 | C1567 |
+| 330 pF | 0603 | C607, C608 | C1664 |
+| 100 nF | 0402 | C3, C4, C7, C13, C17, C19, C22, C27, C29, C30, C35–C46, C105, C107–C109, C111, C205, C207–C209, C211, C502, C503, C505–C507, C509, C552, C553, C555–C557, C559, C582–C584, C601–C603, C605, C606, C609, C610, C704, C706, C801 | C1525 |
+| 100 nF | 0805 | C101, C201 | C28233 |
+| 1 µF | 0402 | C504, C554, C581 | C52923 |
+| 1 µF | 0603 | C23–C25 | C15849 |
+| 4.7 µF | 0603 | C31–C34 | C19666 |
+| 10 µF | 0603 | C2, C6, C18, C21, C26, C28, C104, C106, C112, C204, C206, C212, C501, C508, C551, C558, C604, C705 | C19702 |
+| 10 µF | 0805 | C5 | C15850 |
+| 22 µF | 0805 | C1, C8, C11, C14–C16, C20 | C45783 |
+
+</details>
 
 ## Try the 3D mock-up
 
@@ -197,7 +334,7 @@ The script treats every part as a box and lists any overlaps and the smallest ga
 ## Next steps
 
 - [x] Case concept and part placement
-- [x] Parts shortlist
+- [x] Parts list
 - [x] Identify the screen and get its datasheet
 - [ ] Check the screen pins with a multimeter and light it up
 - [ ] Measure the BNC connectors and the battery
