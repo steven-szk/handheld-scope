@@ -4,7 +4,7 @@
 
 <img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
-> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, and a parts shortlist. The schematic, circuit board and firmware do not exist yet, and nothing has been built or measured. All performance figures below are design targets.
+> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, a parts shortlist and the pin tables from the schematic. The schematic is drawn and the circuit board is being laid out. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets.
 
 ## Why
 
@@ -12,7 +12,7 @@ The goal is an oscilloscope small enough to hold in one hand that is still pleas
 
 ## Planned features
 
-- **Two channels**, 12-bit: 40 MSPS with one channel on, 20 MSPS each with both on
+- **Two channels**, 10-bit, each with its own converter
 - **Signal generator** on its own BNC, up to about 1 MHz, plus a 1 kHz square wave for adjusting 10X probes
 - **Four modes:** oscilloscope, FFT, voltmeter and signal generator
 - **Roller knob:** roll it with your thumb, press it from the side
@@ -71,20 +71,77 @@ The ribbon folds behind the panel, comes through a slot in the circuit board and
 | 1–4 | Touch panel | Not connected |
 | 5, 16, 37 | GND | Ground |
 | 6, 7 | VDDI, VDDA | 3.3 V |
-| 8 | TE | Optional, for tear-free updates |
+| 8 | TE | Not connected |
 | 9 | CS | Ground |
 | 10 | DC | Microcontroller |
 | 11 | WR | Microcontroller |
 | 12 | RD | 3.3 V |
 | 13 | SPI data in | Not used, tied to ground |
 | 14 | SPI data out | Not used, left open |
-| 15 | RESET | Microcontroller |
-| 17–32 | DB0–DB15 | Two fast 8-bit shift registers |
-| 33 | Backlight + | Backlight driver, about 3.2 V and 120 mA |
-| 34–36 | Backlight − | Backlight driver |
-| 38, 39, 40 | IM0, IM1, IM2 | 0, 1, 0 for the 16-bit parallel bus |
+| 15 | RESET | Resistor and capacitor, resets at power-on |
+| 17–24 | DB0–DB7 | Microcontroller, 8-bit parallel bus |
+| 25–32 | DB8–DB15 | Not used, tied to ground |
+| 33 | Backlight + | 5 V through a 20 Ω resistor, about 90 mA, always on |
+| 34–36 | Backlight − | Ground |
+| 38, 39, 40 | IM0, IM1, IM2 | 1, 1, 0 for the 8-bit parallel bus |
 
-The datasheet is in this repo: [datasheet/GMT035-03.pdf](datasheet/GMT035-03.pdf), copied from the [manufacturer's product page](https://goldenmorninglcd.com/tft-display/3.5-inch-320x480-st7365p-g5-gmt035-03-t350c9-c40-03-v2/). It belongs to GoldenMorning. It names the ST7365P as the driver chip since version 2 of the panel, while sellers call it ST7796. The manuals of the two chips list the same 16-bit write timing and almost the same commands, so the same driver code is expected to work. That still has to be tried on the real panel.
+The datasheet is in this repo: [datasheet/GMT035-03.pdf](datasheet/GMT035-03.pdf), copied from the [manufacturer's product page](https://goldenmorninglcd.com/tft-display/3.5-inch-320x480-st7365p-g5-gmt035-03-t350c9-c40-03-v2/). It belongs to GoldenMorning. It names the ST7365P as the driver chip since version 2 of the panel, while sellers call it ST7796. The manuals of the two chips list the same parallel write timing and almost the same commands, so the same driver code is expected to work. That still has to be tried on the real panel.
+
+## Pin use
+
+Taken from the schematic. All signals are 3.3 V.
+
+### Core board (U1, Waveshare Core2350B)
+
+| GPIO | Signal | Direction | Use |
+|---|---|---|---|
+| GP0–GP7 | LCD_DB0–LCD_DB7 | Out | Screen data, 8-bit parallel bus |
+| GP8–GP15 | DAC_D0–DAC_D7 | Out | Signal generator data |
+| GP16 | DAC_CLK | Out | Signal generator clock |
+| GP17 | LCD_WR | Out | Screen write strobe |
+| GP18 | LCD_DC | Out | Screen command or data |
+| GP19–GP28 | CH1_D0–CH1_D9 | In | Channel 1 converter data |
+| GP29–GP38 | CH2_D0–CH2_D9 | In | Channel 2 converter data |
+| GP39 | TRIG_SEL | Out | Trigger source: low = CH1, high = CH2. Also lights the LED on the core board |
+| GP40 | SDA | In/out | I²C data for U23 and U16 |
+| GP41 | SCL | Out | I²C clock for U23 and U16 |
+| GP42 | ENC_A | In | Knob, contact A |
+| GP43 | ADC_CLK | Out | Clock for both converters |
+| GP44 | TRIG | In | Trigger comparator |
+| GP45 | VBAT_SNS | Analog in | Half of the battery voltage |
+| GP46 | ENC_B | In | Knob, contact B |
+| GP47 | – | – | Kept free: the core boards with PSRAM use it to select that chip |
+
+47 of the 48 GPIO pins are in use. The screen data sits on GP0–GP7 in this order because the 8-bit bus for this chip in the Arduino_GFX library expects it there.
+
+Other pins of the core board: USB D+ and D− go to the USB-C port, BOOTSEL goes to the BOOT button, and 3V3 is fed by our own regulator, so 3V3_EN is tied to ground to switch the regulator on the core board off. VBUS, RUN, SWDIO, SWCLK and ADC_VREF are not connected.
+
+### Port expander (U23, MCP23017)
+
+I²C address 0x20. All 16 pins are in use.
+
+| Pin | Port | Signal | Direction | Use |
+|---|---|---|---|---|
+| 21 | GPA0 | KEY_RUN | In | RUN key |
+| 22 | GPA1 | KEY_AUTO | In | AUTO key and its light |
+| 23 | GPA2 | KEY_MODE | In | MODE key and its light |
+| 24 | GPA3 | KEY_TRIG | In | TRIG key and its light |
+| 25 | GPA4 | KEY_CH1 | In | CH1 key |
+| 26 | GPA5 | KEY_CH2 | In | CH2 key |
+| 27 | GPA6 | ENC_SW | In | Knob push |
+| 28 | GPA7 | CH2_DC | Out | Channel 2 coupling: low = DC, high = AC |
+| 1 | GPB0 | LED_CH1 | Out | CH1 light, low = on |
+| 2 | GPB1 | CH1_GA | Out | Channel 1 gain, switch A |
+| 3 | GPB2 | CH1_GB | Out | Channel 1 gain, switch B |
+| 4 | GPB3 | LED_CH2 | Out | CH2 light, low = on |
+| 5 | GPB4 | CH2_GA | Out | Channel 2 gain, switch A |
+| 6 | GPB5 | CH2_GB | Out | Channel 2 gain, switch B |
+| 7 | GPB6 | LED_RUN | Out | RUN light, low = on |
+| 8 | GPB7 | CH1_DC | Out | Channel 1 coupling: low = DC, high = AC |
+
+The keys and the knob push connect to ground, so the firmware has to switch on the pull-ups inside the expander. The AUTO, MODE and TRIG keys share one wire each with their light: pressing the key lights it directly.
+
+The second chip on the I²C bus is U16, an MCP4728 that sets the position of both channels, the trigger level and the generator amplitude.
 
 ## Power slider and charging light
 
@@ -108,17 +165,15 @@ This is a shortlist and may still change. The C numbers are LCSC part numbers.
 
 | Job | Part |
 |---|---|
-| Microcontroller | RP2354B |
-| Analog-to-digital converter | 2 × AD9235BCPZ-40 (C653327), sharing one bus through 3 × SN74CBTLV3257PWR (C7637) |
+| Microcontroller | RP2350B on a Waveshare Core2350B board |
+| Analog-to-digital converter | 2 × MS9280, 10-bit (C1509021), one for each channel |
 | Signal generator | MS9708 8-bit DAC (C1509022) |
 | Screen | GMT035-03 bare panel, 3.5", 480 × 320, ST7365P or ST7796 driver, without touch panel |
 | Screen socket | X05A20H40G (C528055) or FPC-05FB-40PH20 (C2856837): 40 pins, 0.5 mm pitch, 2 mm high, contacts on both sides |
-| Screen data | 2 fast 8-bit shift registers, part still to be chosen |
-| Backlight driver | About 3.2 V and 120 mA, part still to be chosen |
 | Knob | ALPS EC11E15244B2 encoder with push switch (C470754) |
 | Battery charging | BQ25185DLHR (C19725033), LM66200DRLR to combine the two USB ports (C3235556) |
 | USB to serial | CH343P (C2846043) |
-| Keys and analog switches | TCA9535PWR (C130204) |
+| Port expander for keys, lights and analog switches | MCP23017-E/SO (C47023) |
 | Power switch | MSK12C02 slide switch, 50 mA (C431540). It only turns the main regulator on and off and does not carry the full current |
 | Charging light | XL-1615RGBC-RF common-anode RGB LED, 1.6 × 1.5 mm (C965840), driven by the STAT1 and STAT2 pins of the charger |
 | Connectors | BNC-KWE-6 (C20415789), TYPE-C-31-M-12 (C165948) |
@@ -146,7 +201,7 @@ The script treats every part as a box and lists any overlaps and the smallest ga
 - [x] Identify the screen and get its datasheet
 - [ ] Check the screen pins with a multimeter and light it up
 - [ ] Measure the BNC connectors and the battery
-- [ ] Schematic
+- [x] Schematic
 - [ ] Circuit board
 - [ ] Printable case
 - [ ] Firmware
