@@ -14,8 +14,8 @@ p{margin:4px 0 0;color:#5b6068;font-size:14px}
 .bar button[aria-pressed=true]{background:#e2703a;border-color:#e2703a;color:#fff}
 </style>
 <h1>Handheld Scope</h1>
-<p>Drag to rotate. Concept mock-up, 110 x 67 x 24 mm, two-piece case.</p>
-<canvas id="v" role="img" aria-label="Handheld oscilloscope with a large screen on the left, a 25 mm knob lying sideways in a notch at the top right, six keys below the knob, a ribbed power slider on the left side and a small charging light above the screen"></canvas>
+<p>Drag to rotate, click a key to press it. Concept mock-up, 110 x 67 x 24 mm, two-piece case.</p>
+<canvas id="v" role="img" aria-label="Handheld oscilloscope with a large screen on the left, a 25 mm knob lying sideways in a notch at the top right, six keys below the knob with CH1 and CH2 in the top row, a ribbed power slider on the left side and a small charging light above the screen"></canvas>
 <div class="bar">
 <button type="button" id="front">Front</button>
 <button type="button" id="back">Back</button>
@@ -23,12 +23,18 @@ p{margin:4px 0 0;color:#5b6068;font-size:14px}
 <button type="button" id="right">SD side</button>
 <button type="button" id="knob">Knob</button>
 <button type="button" id="edge">Screen edge</button>
+<button type="button" id="keys">Keys</button>
 <button type="button" id="open" aria-pressed="false">Open back cover</button>
 <button type="button" id="inside" aria-pressed="false">See inside</button>
 <button type="button" id="ribbon" aria-pressed="false">Screen ribbon</button>
 <button type="button" id="power" aria-pressed="false">Power switch</button>
 <button type="button" id="charge">Charging light: off</button>
 <button type="button" id="press" aria-pressed="false">Press knob</button>
+<button type="button" id="ch1">Press CH1</button>
+<button type="button" id="ch2">Press CH2</button>
+<button type="button" id="both">Press CH1 + CH2</button>
+<button type="button" id="run">Press RUN</button>
+<button type="button" id="room" aria-pressed="false">Dark room</button>
 <label for="roll">Roll knob</label><input type="range" id="roll" min="0" max="360" step="12" value="0" style="flex:1;min-width:120px">
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -40,8 +46,8 @@ var cv=$('v'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,pre
 R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,1,2000),G=new THREE.Group();
 G.position.set(-55,-33.5,-12);S.add(G);
-S.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,0.7));
-function light(i,x,y,z){var l=new THREE.DirectionalLight(0xffffff,i);l.position.set(x,y,z);S.add(l);}
+var LT=[new THREE.HemisphereLight(0xffffff,0x8a8a8a,0.7)];S.add(LT[0]);
+function light(i,x,y,z){var l=new THREE.DirectionalLight(0xffffff,i);l.position.set(x,y,z);S.add(l);LT.push(l);}
 light(0.5,90,140,180);light(0.3,-120,60,-160);
 function M(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.65,metalness:0.05},o||{}));}
 var shell=M(0xdcd6c8),dark=M(0x23262b),orange=M(0xe2703a),gray=M(0x8d9198),metal=M(0xc9ccd1,{metalness:0.15,roughness:0.4}),pcb=M(0x15171a),
@@ -109,17 +115,41 @@ function tex(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;
 // Draw text centred on its visible shape, not on the font's line height
 function mid(g,t,x,y){g.textAlign='left';g.textBaseline='alphabetic';var m=g.measureText(t);g.fillText(t,x+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);}
 function PL(w,h,x,y,z,t){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);G.add(m);return m;}
-var SCN=PL(73.44,48.96,47.27,31.01,23.25,tex(1080,720,function(c,w,h){c.fillStyle='#0b1016';c.fillRect(0,0,w,h);c.strokeStyle='#24313d';c.lineWidth=2;
+var ON=[true,true],GO=true;
+function paint(c,w,h){c.fillStyle='#0b1016';c.fillRect(0,0,w,h);c.strokeStyle='#24313d';c.lineWidth=2;
 for(var i=1;i<10;i++){c.beginPath();c.moveTo(i*w/10,60);c.lineTo(i*w/10,h-70);c.stroke();}for(var j=0;j<=8;j++){var y=60+j*(h-130)/8;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
-c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#ffd24a';c.beginPath();for(var x=0;x<=w;x+=4){var q=208-110.6*Math.sin(x/w*Math.PI*6);if(x)c.lineTo(x,q);else c.moveTo(x,q);}c.stroke();
-c.strokeStyle='#4fc3e8';c.beginPath();for(x=0;x<=w;x+=2){q=Math.sin(x/w*Math.PI*6+1e-6)>=0?442:564;if(x)c.lineTo(x,q);else c.moveTo(x,q);}c.stroke();
-c.font='500 34px sans-serif';c.fillStyle='#7fe0a0';c.fillText('RUN',18,42);c.fillStyle='#ffd24a';c.fillText('CH1 1 V',130,42);c.fillStyle='#4fc3e8';c.fillText('CH2 2 V',300,42);c.fillStyle='#9fb4c8';c.fillText('100 us/div',w-200,42);c.fillStyle='#ffd24a';c.fillText('3.000 kHz  3.00 Vpp',18,h-24);c.fillStyle='#4fc3e8';c.fillText('3.000 kHz  3.30 Vpp',560,h-24);}));
+var x,q;c.lineWidth=6;c.lineJoin='round';
+if(ON[0]){c.strokeStyle='#ffd24a';c.beginPath();for(x=0;x<=w;x+=4){q=208-110.6*Math.sin(x/w*Math.PI*6);if(x)c.lineTo(x,q);else c.moveTo(x,q);}c.stroke();}
+if(ON[1]){c.strokeStyle='#4fc3e8';c.beginPath();for(x=0;x<=w;x+=2){q=Math.sin(x/w*Math.PI*6+1e-6)>=0?442:564;if(x)c.lineTo(x,q);else c.moveTo(x,q);}c.stroke();}
+c.font='500 34px sans-serif';function t(s,x,y,f){c.fillStyle=f;c.fillText(s,x,y);}
+t(GO?'RUN':'STOP',18,42,GO?'#7fe0a0':'#ff6b5e');t(ON[0]?'CH1 1 V':'CH1 off',130,42,ON[0]?'#ffd24a':'#56616d');t(ON[1]?'CH2 2 V':'CH2 off',300,42,ON[1]?'#4fc3e8':'#56616d');t('100 us/div',w-310,42,'#9fb4c8');
+// Battery level, worked out from the battery voltage
+var lv=0.8;c.strokeStyle='#9fb4c8';c.lineWidth=3;c.strokeRect(w-80,17,54,27);c.fillStyle='#9fb4c8';c.fillRect(w-24,25,5,11);c.fillStyle=lv>0.2?'#7fe0a0':'#ff6b5e';c.fillRect(w-75,22,44*lv,17);
+if(ON[0])t('3.000 kHz  3.00 Vpp',18,h-24,'#ffd24a');if(ON[1])t('3.000 kHz  3.30 Vpp',560,h-24,'#4fc3e8');}
+var SCN=PL(73.44,48.96,47.27,31.01,23.25,tex(1080,720,paint));
 
-// Keys
-var names=[['MENU','CH'],['MODE','TRIG'],['RUN','AUTO']],ys=[11.3,21.5,31.7],xs=[92.6,101.8];
-names.forEach(function(row,r){row.forEach(function(n,k){var x=xs[k],y=ys[r],s=RP([[x-3.7,y-4.25,1.8],[x+3.7,y-4.25,1.8],[x+3.7,y+4.25,1.8],[x-3.7,y+4.25,1.8]]);
-var m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:1.2,bevelEnabled:true,bevelSize:0.4,bevelThickness:0.4,bevelOffset:-0.4,bevelSegments:2}),n==='RUN'?orange:gray);m.position.z=23.6;G.add(m);var q=x-0.6*k;B(IN,[q-2.25,y-2.25,18.5,q+2.25,y+2.25,22],dark);
-PL(7.4,3.7,x,y,25.25,tex(256,128,function(c,w,h){c.fillStyle='#ffffff';c.font='500 62px sans-serif';mid(c,n,w/2,h/2);}));});});
+// Keys: translucent printed caps with engraved black names and one light under each, 1.3 mm travel. CH1 and CH2 are lower and wider.
+// CH1 lights yellow and CH2 blue while the channel is on, RUN orange while running; AUTO, MODE and TRIG flash white when pressed
+function rect(x,y,w,h,r,K){w/=2;h/=2;return RP([[x-w,y-h,r],[x+w,y-h,r],[x+w,y+h,r],[x-w,y+h,r]],K);}
+function glow(p,w,h,x,y,c){var m=PL(w,h,x,y,24.06,tex(192,192,function(g){var r=g.createRadialGradient(96,96,30,96,96,96);r.addColorStop(0,'rgba(255,255,255,0.8)');r.addColorStop(0.45,'rgba(255,255,255,0.28)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,192,192);}));
+m.material.color.set(c);m.material.depthWrite=false;m.renderOrder=1;p.add(m);return m;}
+var EM=0.4;
+function lit(k,c){k.c=c;k.mat.color.set(c||0xc9ccce).multiplyScalar(c?0.62:1);k.mat.emissive.set(c||0);k.mat.emissiveIntensity=EM;k.halo.visible=!!c;k.halo.material.color.set(c||0);}
+var WARM=0xfff0d8,ORG=0xff8a3c,CC=[0xffb910,0x2f8fff],KP=[];
+[['CH1',0,32.1],['CH2',1,32.1],['RUN',0,22],['AUTO',1,22],['MODE',0,12.3],['TRIG',1,12.3]].forEach(function(d,i){
+var ch=i<2,x=[92.6,101.8][d[1]],y=d[2],w=7.8,h=ch?6.4:8.5,k={mat:M(0xc3c8cc,{roughness:0.45}),g:grp(G),cap:null};
+EX(k.g,rect(x,y,w+0.5,h+0.5,1.35),23.9,24.03,dark);k.halo=glow(k.g,w+9,h+9,x,y,WARM);k.up=grp(k.g);
+k.cap=new THREE.Mesh(new THREE.ExtrudeGeometry(rect(x,y,w,h,1.1),{depth:1.9,bevelEnabled:true,bevelSize:0.45,bevelThickness:0.45,bevelOffset:-0.45,bevelSegments:4,curveSegments:12}),k.mat);k.cap.position.z=23.35;k.up.add(k.cap);
+var t=PL(w,w/2,x,y,25.72,tex(512,256,function(c,W,H){c.fillStyle='#15171a';c.font='700 '+(ch?132:124)+'px sans-serif';mid(c,d[0],W/2,H/2);}));t.renderOrder=2;k.up.add(t);
+var q=x-0.6*d[1];B(IN,[q-2.95,y-3,18.5,q+2.95,y+3,22],dark);B(IN,[q-2.5,y-2.45,22,q+2.5,y+2.45,23.3],dark);B(IN,[q-1.6,y-4.75,18.5,q+1.6,y-3.15,19.6],white);
+k.cap.userData.i=i;KP.push(k);});
+function chan(){KP.forEach(function(k,i){lit(k,i<2?(ON[i]?CC[i]:0):i===2&&GO?ORG:0);});
+var m=SCN.material.map;paint(m.image.getContext('2d'),1080,720);m.needsUpdate=true;}
+// One key shows only that channel, both together show both
+function push(l){chan();l.forEach(function(k){k.up.position.z=-1.3;if(KP.indexOf(k)>2)lit(k,WARM);});draw();setTimeout(function(){l.forEach(function(k){k.up.position.z=0;});chan();draw();},300);}
+function tap(a,b){ON=[a,b];push(KP.filter(function(k,i){return ON[i];}));}
+function run(){GO=!GO;push([KP[2]]);}
+chan();
 
 // Knob
 var K=grp(G);K.position.set(92,EY,KZ);
@@ -157,15 +187,20 @@ function draw(){var w=cv.clientWidth||680,h=cv.clientHeight||420;R.setSize(w,h,f
 var d=D*Math.max(1,1.55/C.aspect);C.position.set(d*Math.sin(th)*Math.cos(ph),d*Math.sin(ph),d*Math.cos(th)*Math.cos(ph));C.lookAt(T);R.render(S,C);}
 function view(a,b,d,x,y,z){th=a;ph=b;D=d;T.set(x,y,z);draw();}
 function flip(b){var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);return on;}
-var drag=null;
-cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+var drag=null,down=[0,0],RC=new THREE.Raycaster();
+cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY];down=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',function(e){if(!drag)return;th-=(e.clientX-drag[0])*0.008;ph=Math.max(-1.45,Math.min(1.45,ph+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];draw();});
-cv.addEventListener('pointerup',function(){drag=null;});
+cv.addEventListener('pointerup',function(e){drag=null;if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;var r=cv.getBoundingClientRect();
+RC.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);var f=RC.intersectObjects(KP.map(function(k){return k.cap;}))[0],i=f?f.object.userData.i:-1;if(i===0||i===1)tap(i===0,i===1);else if(i===2)run();else if(i>2)push([KP[i]]);});
 $('front').onclick=function(){view(0,0.02,253,0,7,0);};
 $('back').onclick=function(){view(Math.PI-0.45,0.3,253,0,5,0);};
 $('left').onclick=function(){view(-0.95,0.22,243,0,4,0);};
 $('right').onclick=function(){view(1,0.2,243,0,4,0);};
 $('knob').onclick=function(){view(0.7,0.5,131,37,16.5,0);};
+$('keys').onclick=function(){view(0.32,0.1,84,36,-9,10);};
+$('ch1').onclick=function(){tap(true,false);};$('ch2').onclick=function(){tap(false,true);};$('both').onclick=function(){tap(true,true);};
+$('run').onclick=run;
+$('room').onclick=function(){var on=flip(this);[0.7,0.5,0.3].forEach(function(v,i){LT[i].intensity=on?v*0.2:v;});EM=on?0.85:0.4;KP.forEach(function(k){lit(k,k.c);});cv.style.background=on?'#14161a':'';cv.style.borderRadius='10px';draw();};
 $('edge').onclick=function(){view(0.75,0.5,62,27,20,12);};
 $('open').onclick=function(){var on=flip(this);CV.position.z=on?-44:0;SC.position.z=on?-66:0;FT.position.z=on?-80:0;if(on)view(Math.PI-0.95,0.3,333,0,0,-30);else view(Math.PI-0.45,0.3,253,0,5,0);};
 // Take off the cover and the battery to show how the screen ribbon reaches its socket

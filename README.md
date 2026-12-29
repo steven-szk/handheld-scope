@@ -2,7 +2,7 @@
 
 **A pocket-size two-channel oscilloscope with a built-in signal generator, a 3.5" screen and a roller knob set into the corner of the case.**
 
-<img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it, an orange power slider is on the left side, and a small charging light sits above the screen.">
+<img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
 > **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, and a parts shortlist. The schematic, circuit board and firmware do not exist yet, and nothing has been built or measured. All performance figures below are design targets.
 
@@ -18,6 +18,8 @@ The goal is an oscilloscope small enough to hold in one hand that is still pleas
 - **Roller knob:** roll it with your thumb, press it from the side
 - **Two USB-C ports, both charge the battery:** one for firmware and waveform data, one for serial debugging
 - **Firmware update by drag and drop:** hold a key while switching on, and the scope shows up as a USB drive
+- **Key lights:** CH1 lights up yellow and CH2 blue while the channel is on, RUN lights up orange while the scope is running
+- **Battery icon** on the screen
 - **microSD card** for saving waveforms
 - **Power slider** on the left side. The charger sits ahead of it, so the battery still charges while the scope is off
 - **RGB charging light** above the screen: orange while charging, green when full, red for a charging fault. The charger chip drives it, so it also works while the scope is off
@@ -33,7 +35,7 @@ The goal is an oscilloscope small enough to hold in one hand that is still pleas
 | Case | 110 × 67 × 24 mm, 3D printed in two pieces (without the BNC connectors and feet) |
 | Circuit board | 100 × 60 mm, with one corner cut away for the knob and a slot for the screen ribbon |
 | Screen | Bare 3.5" panel, 84.9 × 55.4 mm, plugged straight into the circuit board |
-| Front | Screen, charging light, keys: RUN, AUTO, MODE, TRIG, MENU, CH |
+| Front | Screen, charging light, keys: CH1, CH2, RUN, AUTO, MODE, TRIG |
 | Top | CH1, CH2 and GEN BNC connectors |
 | Left side | Power slider, USB-C for data, BOOT pinhole, USB-C for serial |
 | Right side | Knob, microSD in a small finger recess |
@@ -41,6 +43,20 @@ The goal is an oscilloscope small enough to hold in one hand that is still pleas
 The screen has no metal bezel. A thin rim of the printed case covers its edge instead, so in this design the glass sits only 0.8 mm below the surface.
 
 <img src="images/knob.png" width="480" alt="Close-up of the orange knob lying on its side in the notch at the top right corner">
+
+## Keys
+
+<img src="images/keys.png" width="360" alt="Close-up of the six keys in two columns. CH1 is lit yellow, CH2 is lit blue and RUN is lit orange, while AUTO, MODE and TRIG are unlit.">
+
+| Key | Press | Light |
+|---|---|---|
+| CH1 | Show only channel 1 | Yellow while channel 1 is on |
+| CH2 | Show only channel 2 | Blue while channel 2 is on |
+| CH1 + CH2 together | Show both channels | Yellow and blue |
+| RUN | Start or stop | Orange while running |
+| AUTO, MODE, TRIG | Automatic setup, change mode, trigger | A short white flash when pressed |
+
+The menu opens with a press on the knob. The caps will be 3D printed in translucent plastic, with the names engraved and filled in black.
 
 ## Screen
 
@@ -109,7 +125,7 @@ This is a shortlist and may still change. The C numbers are LCSC part numbers.
 
 ## Try the 3D mock-up
 
-Download this repo and open `scope_3d.html` in a browser. You can rotate the model, open the back cover, look inside, see how the screen ribbon runs, move the power slider, step through the charging light colours, and roll or press the knob. It needs an internet connection to load three.js.
+Download this repo and open `scope_3d.html` in a browser. You can rotate the model, open the back cover, look inside, see how the screen ribbon runs, move the power slider, step through the charging light colours, click the keys to see their lights, and roll or press the knob. It needs an internet connection to load three.js.
 
 ## Check that the parts fit
 
