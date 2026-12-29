@@ -21,6 +21,8 @@
 - [Two-piece case](#two-piece-case)
 - [Parts by JLCPCB library](#parts-by-jlcpcb-library)
   - [Extended library: 35 part types](#extended-library-35-part-types)
+    - [Front of the board](#front-of-the-board)
+    - [Back of the board](#back-of-the-board)
   - [Basic library](#basic-library)
 - [Try the 3D mock-up](#try-the-3d-mock-up)
 - [Check that the parts fit](#check-that-the-parts-fit)
@@ -217,32 +219,45 @@ JLCPCB charges a fee for every *extended* part type it has to load, 20 yuan per 
 
 ### Extended library: 35 part types
 
+The front is the side with the screen and the keys. The sides come from the board layout, which is still in progress. No part type is used on both sides.
+
+#### Front of the board
+
+11 part types.
+
 | Ref | Part | Use | LCSC |
 |---|---|---|---|
-| U1 | RP2350B | Microcontroller | C42415655 |
-| X1 | ABM8-272-T3, 12 MHz | Crystal for the microcontroller | C20625731 |
-| L5 | FTC201610S3R3MBCA, 3.3 µH | Inductor for the 1.1 V core supply | C5832345 |
-| U14, U15 | MS9280 | 10-bit converter, one per channel | C1509021 |
 | U18 | MS9708 | 8-bit converter of the signal generator | C1509022 |
 | U10, U12, U19 | OPA2810IDR | Amplifiers for both channels and the generator | C1849413 |
 | U11, U13 | 74HC4053D | Gain and trigger source switches | C5647 |
-| U16 | MCP4728 | Sets channel position, trigger level and generator amplitude | C478093 |
-| U17 | TLV3201 | Trigger comparator | C105188 |
 | K1, K2 | TLP172GM | AC/DC coupling switches | C261926 |
-| U23 | MCP23017-E/SO | Port expander for keys, lights and analog switches | C47023 |
-| U2 | TP4056 | Battery charger | C16581 |
-| U4 | MT3608 | 5 V boost converter | C84817 |
-| L2 | FXL0420-4R7-M, 4.7 µH | Inductor for the boost converter | C167208 |
-| U6 | TPS60400 | Makes −5 V | C9839 |
-| F1 | SMD1206P010TF, 100 mA | Resettable fuse at the generator output | C20981 |
 | D13 | SMAJ5.0CA | Surge protection at the generator output | C908809 |
-| D10, D12 | BAT54S | Protects the converter inputs | C47546 |
 | D5 | S4-3528RGBTA-A | Charging light | C2827321 |
 | D14 | XL-3216UYC, yellow | CH1 light | C965824 |
 | D15 | XL-3216UBC, blue | CH2 light | C965827 |
 | D16 | XL-3216UOC, orange | RUN light | C965823 |
 | D17–D19 | NCD1206W1, white | AUTO, MODE and TRIG lights | C130718 |
 | SW3–SW8 | SKPMAPE010 | The six keys | C110292 |
+
+#### Back of the board
+
+24 part types. The BNC connectors, the BOOT button and the knob encoder are through-hole parts.
+
+| Ref | Part | Use | LCSC |
+|---|---|---|---|
+| U1 | RP2350B | Microcontroller | C42415655 |
+| X1 | ABM8-272-T3, 12 MHz | Crystal for the microcontroller | C20625731 |
+| L5 | FTC201610S3R3MBCA, 3.3 µH | Inductor for the 1.1 V core supply | C5832345 |
+| U14, U15 | MS9280 | 10-bit converter, one per channel | C1509021 |
+| U16 | MCP4728 | Sets channel position, trigger level and generator amplitude | C478093 |
+| U17 | TLV3201 | Trigger comparator | C105188 |
+| U23 | MCP23017-E/SO | Port expander for keys, lights and analog switches | C47023 |
+| U2 | TP4056 | Battery charger | C16581 |
+| U4 | MT3608 | 5 V boost converter | C84817 |
+| L2 | FXL0420-4R7-M, 4.7 µH | Inductor for the boost converter | C167208 |
+| U6 | TPS60400 | Makes −5 V | C9839 |
+| F1 | SMD1206P010TF, 100 mA | Resettable fuse at the generator output | C20981 |
+| D10, D12 | BAT54S | Protects the converter inputs | C47546 |
 | SW1 | TC-6615-5-260G | BOOT button | C2845270 |
 | SW2 | MSK12C02 | Power switch | C431540 |
 | SW9 | ED08905M-FE13C7.3-C10-2053 | Knob encoder with push switch | C42414315 |
