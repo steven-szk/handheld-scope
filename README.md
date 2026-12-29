@@ -241,31 +241,31 @@ The front is the side with the screen and the keys. The sides come from the boar
 
 #### Back of the board
 
-21 part types. 🟢 **By hand** marks the 10 types that are easy to solder with an iron: through-hole parts, or parts with large pads that stay visible. Leaving them out of the JLCPCB assembly saves about 200 yuan in fees per order. The other 11 have fine or hidden pins, or are very small, so they are better left to the machine.
+21 part types. A ✅ under *By hand* marks the 10 types that are easy to solder with an iron: through-hole parts, or parts with large pads that stay visible. Leaving them out of the JLCPCB assembly saves about 200 yuan in fees per order. The other 11 have fine or hidden pins, or are very small, so they are better left to the machine.
 
-| By hand | Ref | Part | Use | LCSC |
-|---|---|---|---|---|
-| 🟢 **Yes** | **J4–J6** | **KH-BNC50-3511** | BNC connectors | C2837587 |
-| 🟢 **Yes** | **SW1** | **TC-6615-5-260G** | BOOT button | C2845270 |
-| 🟢 **Yes** | **SW9** | **ED08905M-FE13C7.3-C10-2053** | Knob encoder with push switch | C42414315 |
-| 🟢 **Yes** | **J1** | **WAFER-PH2.0-2PWB** | Battery connector | C3029440 |
-| 🟢 **Yes** | **SW2** | **MSK12C02** | Power switch | C431540 |
-| 🟢 **Yes** | **F1** | **SMD1206P010TF, 100 mA** | Resettable fuse at the generator output | C20981 |
-| 🟢 **Yes** | **L2** | **FXL0420-4R7-M, 4.7 µH** | Inductor for the boost converter | C167208 |
-| 🟢 **Yes** | **CT1, CT2** | **STC3MA06-T1, 2–6 pF** | Trimmers for the input dividers | C22468120 |
-| 🟢 **Yes** | **D10, D12** | **BAT54S** | Protects the converter inputs | C47546 |
-| 🟢 **Yes** | **U23** | **MCP23017-E/SO** | Port expander for keys, lights and analog switches | C47023 |
-| | U1 | RP2350B | Microcontroller | C42415655 |
-| | X1 | ABM8-272-T3, 12 MHz | Crystal for the microcontroller | C20625731 |
-| | L5 | FTC201610S3R3MBCA, 3.3 µH | Inductor for the 1.1 V core supply | C5832345 |
-| | U14, U15 | MS9280 | 10-bit converter, one per channel | C1509021 |
-| | U16 | MCP4728 | Sets channel position, trigger level and generator amplitude | C478093 |
-| | U17 | TLV3201 | Trigger comparator | C105188 |
-| | U2 | TP4056 | Battery charger | C16581 |
-| | U4 | MT3608 | 5 V boost converter | C84817 |
-| | U6 | TPS60400 | Makes −5 V | C9839 |
-| | J2 | TYPE-C-31-M-12 | USB-C connector | C165948 |
-| | J7 | FPC-05FB-40PH20 | 40-pin screen socket | C2856837 |
+| Ref | Part | Use | LCSC | By hand |
+|---|---|---|---|:---:|
+| **J4–J6** | **KH-BNC50-3511** | BNC connectors | C2837587 | ✅ |
+| **SW1** | **TC-6615-5-260G** | BOOT button | C2845270 | ✅ |
+| **SW9** | **ED08905M-FE13C7.3-C10-2053** | Knob encoder with push switch | C42414315 | ✅ |
+| **J1** | **WAFER-PH2.0-2PWB** | Battery connector | C3029440 | ✅ |
+| **SW2** | **MSK12C02** | Power switch | C431540 | ✅ |
+| **F1** | **SMD1206P010TF, 100 mA** | Resettable fuse at the generator output | C20981 | ✅ |
+| **L2** | **FXL0420-4R7-M, 4.7 µH** | Inductor for the boost converter | C167208 | ✅ |
+| **CT1, CT2** | **STC3MA06-T1, 2–6 pF** | Trimmers for the input dividers | C22468120 | ✅ |
+| **D10, D12** | **BAT54S** | Protects the converter inputs | C47546 | ✅ |
+| **U23** | **MCP23017-E/SO** | Port expander for keys, lights and analog switches | C47023 | ✅ |
+| U1 | RP2350B | Microcontroller | C42415655 | |
+| X1 | ABM8-272-T3, 12 MHz | Crystal for the microcontroller | C20625731 | |
+| L5 | FTC201610S3R3MBCA, 3.3 µH | Inductor for the 1.1 V core supply | C5832345 | |
+| U14, U15 | MS9280 | 10-bit converter, one per channel | C1509021 | |
+| U16 | MCP4728 | Sets channel position, trigger level and generator amplitude | C478093 | |
+| U17 | TLV3201 | Trigger comparator | C105188 | |
+| U2 | TP4056 | Battery charger | C16581 | |
+| U4 | MT3608 | 5 V boost converter | C84817 | |
+| U6 | TPS60400 | Makes −5 V | C9839 | |
+| J2 | TYPE-C-31-M-12 | USB-C connector | C165948 | |
+| J7 | FPC-05FB-40PH20 | 40-pin screen socket | C2856837 | |
 
 The TP4056 is listed as a *preferred* extended part, which may be free of the fee.
 
