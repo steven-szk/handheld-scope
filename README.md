@@ -4,7 +4,7 @@
 
 <img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
-> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn, all parts are placed on the circuit board, and the tracks and the ground areas are laid. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
+> **Status: early design.** So far this repo has the CAD files of the case, a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn, all parts are placed on the circuit board, and the tracks and the ground areas are laid. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
 
 ## Contents
 
@@ -20,6 +20,7 @@
 - [Power supplies](#power-supplies)
 - [Power slider and charging light](#power-slider-and-charging-light)
 - [Two-piece case](#two-piece-case)
+- [CAD files](#cad-files)
 - [Parts by JLCPCB library](#parts-by-jlcpcb-library)
   - [Extended library: 32 part types](#extended-library-32-part-types)
     - [Front of the board](#front-of-the-board)
@@ -226,6 +227,23 @@ The front and the side walls are one printed piece, and the back cover is the ot
 
 The slots for the BNC connectors and the knob shaft are open toward the back. The screen goes in first, tilted, then the power slider. The finished circuit board drops straight in while the screen ribbon is guided through its slot, and the ribbon is plugged in from the back. The battery goes in last. Posts on the cover press on the back of the board, and a strip of foam is needed between the board and the screen.
 
+## CAD files
+
+| Front | Back |
+|---|---|
+| <img src="images/cad_front.png" width="400" alt="CAD model from the front: beige case, three BNC connectors on top, orange knob at the top right, low and wide CH1 and CH2 keys above four upright keys"> | <img src="images/cad_back.png" width="400" alt="CAD model from the back: plain cover with four round rubber feet, and the power slider, USB-C opening and BOOT pinhole on the side"> |
+
+The `cad` folder holds the case and all other parts, drawn in SolidWorks 2024. Open `cad/Handheld_scope.SLDASM` for the whole device.
+
+| Folder | Content |
+|---|---|
+| `cad/print` | STL and STEP files of the 12 printed parts, in millimetres |
+| `cad/parts` | The same 12 parts as SolidWorks files |
+| `cad/bought` | Screws, threaded inserts, rubber feet, screen and battery |
+| `cad/pcb` | The circuit board and its components, exported from JLCEDA |
+
+Overlaps were checked in the CAD model, also with the keys, the slider and the knob moved and while the board, the screen and the cover go in. Nothing has been printed yet. The battery model, 60 × 40 × 6 mm, is only a guess. The USB-C opening is 11.4 × 6 mm, and the plastic body of the plug has to fit through it, so measure your cable before printing.
+
 ## Parts by JLCPCB library
 
 JLCPCB charges a fee for every *extended* part type it has to load, 20 yuan per type and order at the time of writing, and none for *basic* parts. The classes below come from the part data in the schematic (December 2026) and can change, so check them again when ordering. The C numbers are LCSC part numbers.
@@ -370,6 +388,7 @@ The script treats every part as a box and lists any overlaps and the smallest ga
 - [x] Part placement on the circuit board
 - [x] Tracks on the circuit board
 - [x] Ground area on the circuit board
-- [ ] Printable case
+- [x] CAD model of the case and print files
+- [ ] Print the case and try it with the real parts
 - [ ] Firmware
 - [ ] Test against a bench oscilloscope
