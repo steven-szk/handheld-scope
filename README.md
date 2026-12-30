@@ -172,7 +172,7 @@ Two sources feed the scope: USB-C (5 V) and one lithium battery cell. While USB 
 ```mermaid
 flowchart LR
   USB["USB-C, 5 V"] --> U2["U2 TP4056<br>charger"] --> BAT["Battery<br>3.0–4.2 V"]
-  USB -- D3 --> SW["Q3<br>power switch"]
+  USB -- D3 --> SW["SW2<br>power slider"]
   BAT -- Q2 --> SW
   SW --> U4["U4 MT3608<br>+5 V"]
   U4 --> U3["U3 AMS1117<br>+3V3 digital"]
@@ -187,7 +187,7 @@ flowchart LR
 | VCHG | 5 V | USB-C connector J2 | Charger U2, charging light, and the whole scope while USB is plugged in |
 | VBAT | 3.0–4.2 V | Battery, charged by U2 (TP4056) at about 0.6 A | The scope without USB, battery level measurement |
 | VSYS | USB minus the drop across D3, or the battery voltage | D3 and Q2, which pick the source | Input of the power switch |
-| VSW | Same as VSYS while switched on | Q3, controlled by the slider SW2 | Boost converter U4 |
+| VSW | Same as VSYS while switched on | Power slider SW2, which carries the whole supply current (rated 1 A) | Boost converter U4 |
 | +5V | About 5.1 V | U4 (MT3608 boost converter) with L2 and D7 | U3, U5 and U6, screen backlight (about 90 mA), lights of CH2, AUTO, MODE and TRIG |
 | +5VA | About 5.1 V | +5V through the filter L4 | Positive supply of the amplifiers U10, U12 and U19 |
 | −5VA | About −5 V | U6 (TPS60400 charge pump) with the filter L3 | Negative supply of the amplifiers and of the gain switches U11 and U13, so that they can handle signals below 0 V |
@@ -249,7 +249,7 @@ The front is the side with the screen and the keys. The sides come from the boar
 | **SW1** | **TC-6615-5-260G** | BOOT button | C2845270 | ✅ |
 | **SW9** | **ED08905M-FE13C7.3-C10-2053** | Knob encoder with push switch | C42414315 | ✅ |
 | **J1** | **WAFER-PH2.0-2PWB** | Battery connector | C3029440 | ✅ |
-| **SW2** | **MSK12C02** | Power switch | C431540 | ✅ |
+| **SW2** | **MK-12C02-G015** | Power switch, rated 1 A at 6 V | C2911519 | ✅ |
 | **F1** | **SMD1206P010TF, 100 mA** | Resettable fuse at the generator output | C20981 | ✅ |
 | **L2** | **FXL0420-4R7-M, 4.7 µH** | Inductor for the boost converter | C167208 | ✅ |
 | **CT1, CT2** | **STC3MA06-T1, 2–6 pF** | Trimmers for the input dividers | C22468120 | ✅ |
@@ -278,11 +278,11 @@ The TP4056 is listed as a *preferred* extended part, which may be free of the fe
 | D3, D7, D8 | SS34 | Schottky diodes in the power supplies | C8678 |
 | D9, D11 | BAV99 | Input protection | C2500 |
 | L3, L4 | GZ2012D601TF, 600 Ω | Ferrite beads that filter +5 V and −5 V | C1017 |
-| Q2, Q3 | AO3401A | Power path and power switch transistors | C15127 |
+| Q2 | AO3401A | Power path transistor | C15127 |
 
 The part data in the schematic gives no class for the AO3401A. A [public copy of the JLCPCB list](https://cdfer.github.io/jlcpcb-parts-database/) has it as basic.
 
-All other resistors and capacitors are basic too: 197 parts of 38 types.
+All other resistors and capacitors are basic too: 194 parts of 38 types.
 
 <details>
 <summary>Resistors and capacitors from the basic library</summary>
@@ -299,7 +299,7 @@ All other resistors and capacitors are basic too: 197 parts of 38 types.
 | 390 Ω | 0603 | R810, R812–R814 | C23151 |
 | 470 Ω | 0402 | R105, R205 | C25117 |
 | 510 Ω | 0402 | R109, R113, R114, R119, R209, R213, R214, R219 | C25123 |
-| 1 kΩ | 0402 | R6, R7, R11, R18, R19, R104, R110, R204, R210, R581, R603, R606, R608, R610, R611, R702–R704 | C11702 |
+| 1 kΩ | 0402 | R6, R7, R18, R19, R104, R110, R204, R210, R581, R603, R606, R608, R610, R611, R702–R704 | C11702 |
 | 1.5 kΩ | 0402 | R116, R216 | C25867 |
 | 1.8 kΩ | 0603 | R106, R206, R602 | C4177 |
 | 2 kΩ | 0402 | R5, R108, R208 | C4109 |
@@ -309,7 +309,7 @@ All other resistors and capacitors are basic too: 197 parts of 38 types.
 | 5.1 kΩ | 0402 | R16, R17 | C25905 |
 | 10 kΩ | 0402 | R9, R15, R701 | C25744 |
 | 75 kΩ | 0603 | R14 | C23242 |
-| 100 kΩ | 0402 | R3, R4, R10, R103, R111, R112, R203, R211, R212, R801 | C25741 |
+| 100 kΩ | 0402 | R3, R4, R103, R111, R112, R203, R211, R212, R801 | C25741 |
 | 300 kΩ | 0603 | R101, R102, R120, R201, R202, R220 | C23024 |
 | 10 pF | 0402 | C110, C210 | C32949 |
 | 10 pF | 0603 | C102, C202 | C1634 |
@@ -319,7 +319,7 @@ All other resistors and capacitors are basic too: 197 parts of 38 types.
 | 22 pF | 0402 | C113, C213, C612 | C1555 |
 | 47 pF | 0402 | C611 | C1567 |
 | 330 pF | 0603 | C607, C608 | C1664 |
-| 100 nF | 0402 | C3, C4, C7, C13, C17, C19, C22, C27, C29, C30, C35–C46, C105, C107–C109, C111, C205, C207–C209, C211, C502, C503, C505–C507, C509, C552, C553, C555–C557, C559, C582–C584, C601–C603, C605, C606, C609, C610, C704, C706, C801 | C1525 |
+| 100 nF | 0402 | C3, C4, C13, C17, C19, C22, C27, C29, C30, C35–C46, C105, C107–C109, C111, C205, C207–C209, C211, C502, C503, C505–C507, C509, C552, C553, C555–C557, C559, C582–C584, C601–C603, C605, C606, C609, C610, C704, C706, C801 | C1525 |
 | 100 nF | 0805 | C101, C201 | C28233 |
 | 1 µF | 0402 | C504, C554, C581 | C52923 |
 | 1 µF | 0603 | C23–C25 | C15849 |
