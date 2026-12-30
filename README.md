@@ -4,7 +4,7 @@
 
 <img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
-> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn, and all parts are placed on the circuit board. The tracks are not finished yet. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
+> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn, all parts are placed on the circuit board and the tracks are laid. The ground area is still missing, so the ground pads are not joined yet. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
 
 ## Contents
 
@@ -74,6 +74,8 @@ The screen has no metal bezel. A thin rim of the printed case covers its edge in
 | <img src="images/board_front.png" width="400" alt="Drawing of the front of the circuit board: the six keys with their lights on the right, the flash chip, amplifiers and analog switches spread over the area behind the screen, and the slot for the screen ribbon left of the middle"> | <img src="images/board_back.png" width="400" alt="Drawing of the back of the circuit board: three BNC connectors along the top, the microcontroller turned by 45 degrees at the lower left, the two converters and the generator converter above it, the screen socket in the middle and the power supplies at the lower right"> |
 
 Drawn from the layout of 30 December 2026: 253 parts on a four-layer board, 22 on the front and 231 on the back. Almost all small parts are on the back, which is the side meant for machine assembly. The power supplies sit together in one corner, away from the inputs. Labels in the tightest spots are only 0.4 to 0.6 mm high and may print unclearly.
+
+The tracks run on the front, the back and one inner layer. The other inner layer is kept free for the ground area. Signal tracks are 0.2 mm wide, and the main supply tracks are up to 0.8 mm wide, with narrower stretches between tight pads. All bends are 45 degrees. The rule check in JLC EDA, with its default rules, reports no errors except the ground pads that still wait for the ground area. The front picture shows the front tracks and the back picture the back tracks; the inner layer is not drawn.
 
 ## Keys
 
@@ -366,7 +368,8 @@ The script treats every part as a box and lists any overlaps and the smallest ga
 - [ ] Measure the BNC connectors and the battery
 - [x] Schematic
 - [x] Part placement on the circuit board
-- [ ] Tracks on the circuit board
+- [x] Tracks on the circuit board
+- [ ] Ground area on the circuit board
 - [ ] Printable case
 - [ ] Firmware
 - [ ] Test against a bench oscilloscope
