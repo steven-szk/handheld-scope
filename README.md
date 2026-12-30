@@ -4,13 +4,14 @@
 
 <img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
-> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn and the circuit board is being laid out. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
+> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn, and all parts are placed on the circuit board. The tracks are not finished yet. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
 
 ## Contents
 
 - [Why](#why)
 - [Planned features](#planned-features)
 - [Layout](#layout)
+- [Circuit board](#circuit-board)
 - [Keys](#keys)
 - [Screen](#screen)
 - [Pin use](#pin-use)
@@ -66,6 +67,14 @@ The screen has no metal bezel. A thin rim of the printed case covers its edge in
 
 <img src="images/knob.png" width="480" alt="Close-up of the orange knob lying on its side in the notch at the top right corner">
 
+## Circuit board
+
+| Front | Back |
+|---|---|
+| <img src="images/board_front.png" width="400" alt="Drawing of the front of the circuit board: the six keys with their lights on the right, the flash chip, amplifiers and analog switches spread over the area behind the screen, and the slot for the screen ribbon left of the middle"> | <img src="images/board_back.png" width="400" alt="Drawing of the back of the circuit board: three BNC connectors along the top, the microcontroller turned by 45 degrees at the lower left, the two converters and the generator converter above it, the screen socket in the middle and the power supplies at the lower right"> |
+
+Drawn from the layout of 30 December 2026: 253 parts on a four-layer board, 22 on the front and 231 on the back. Almost all small parts are on the back, which is the side meant for machine assembly. The power supplies sit together in one corner, away from the inputs. Labels in the tightest spots are only 0.4 to 0.6 mm high and may print unclearly.
+
 ## Keys
 
 <img src="images/keys.png" width="360" alt="Close-up of the six keys in two columns. CH1 is lit yellow, CH2 is lit blue and RUN is lit orange, while AUTO, MODE and TRIG are unlit.">
@@ -120,10 +129,10 @@ Taken from the schematic. All signals are 3.3 V.
 | GP0–GP7 | LCD_DB0–LCD_DB7 | Out | Screen data, 8-bit parallel bus |
 | GP8 | LCD_WR | Out | Screen write strobe |
 | GP9 | LCD_DC | Out | Screen command or data |
-| GP10–GP17 | DAC_D0–DAC_D7 | Out | Signal generator data |
-| GP18 | DAC_CLK | Out | Signal generator clock |
-| GP19–GP28 | CH1_D0–CH1_D9 | In | Channel 1 converter data |
-| GP29–GP38 | CH2_D0–CH2_D9 | In | Channel 2 converter data |
+| GP10–GP19 | CH1_D9–CH1_D0 | In | Channel 1 converter data, highest bit on GP10 |
+| GP20–GP29 | CH2_D9–CH2_D0 | In | Channel 2 converter data, highest bit on GP20 |
+| GP30–GP37 | DAC_D0–DAC_D7 | Out | Signal generator data |
+| GP38 | DAC_CLK | Out | Signal generator clock |
 | GP39 | TRIG_SEL | Out | Trigger source: low = CH1, high = CH2 |
 | GP40 | SDA | In/out | I²C data for U23 and U16 |
 | GP41 | SCL | Out | I²C clock for U23 and U16 |
@@ -135,6 +144,8 @@ Taken from the schematic. All signals are 3.3 V.
 | GP47 | – | – | Not connected |
 
 47 of the 48 GPIO pins are in use. The screen data sits on GP0–GP7 in this order because the 8-bit bus for this chip in the Arduino_GFX library expects it there.
+
+The three converters are ordered so that their tracks cross as little as possible. This is why the channel data runs backwards, from D9 down to D0. The PIO can reverse the bits while it reads, so this costs no processor time. One PIO block reaches either GP0–GP31 or GP16–GP47: both channels can be read in a single step by one block, while the converter clock on GP43 comes from a second block that is started together with it.
 
 Other pins: USB D+ and D− go to the USB-C port, the six QSPI pins go to the flash chip U7, and the BOOT button pulls the flash select line low. RUN, SWDIO and SWCLK are not connected.
 
@@ -219,15 +230,14 @@ JLCPCB charges a fee for every *extended* part type it has to load, 20 yuan per 
 
 ### Extended library: 32 part types
 
-The front is the side with the screen and the keys. The sides come from the board layout, which is still in progress. No part type is used on both sides.
+The front is the side with the screen and the keys. The sides come from the board layout. No part type is used on both sides.
 
 #### Front of the board
 
-11 part types.
+10 part types.
 
 | Ref | Part | Use | LCSC |
 |---|---|---|---|
-| U18 | MS9708 | 8-bit converter of the signal generator | C1509022 |
 | U10, U12, U19 | OPA2810IDR | Amplifiers for both channels and the generator | C1849413 |
 | U11, U13 | 74HC4053D | Gain and trigger source switches | C5647 |
 | K1, K2 | TLP172GM | AC/DC coupling switches | C261926 |
@@ -241,7 +251,7 @@ The front is the side with the screen and the keys. The sides come from the boar
 
 #### Back of the board
 
-21 part types. A ✅ under *By hand* marks the 10 types that are easy to solder with an iron: through-hole parts, or parts with large pads that stay visible. Leaving them out of the JLCPCB assembly saves about 200 yuan in fees per order. The other 11 have fine or hidden pins, or are very small, so they are better left to the machine.
+22 part types. A ✅ under *By hand* marks the 10 types that are easy to solder with an iron: through-hole parts, or parts with large pads that stay visible. Leaving them out of the JLCPCB assembly saves about 200 yuan in fees per order. The other 12 have fine or hidden pins, or are very small, so they are better left to the machine.
 
 | Ref | Part | Use | LCSC | By hand |
 |---|---|---|---|:---:|
@@ -259,6 +269,7 @@ The front is the side with the screen and the keys. The sides come from the boar
 | X1 | ABM8-272-T3, 12 MHz | Crystal for the microcontroller | C20625731 | |
 | L5 | FTC201610S3R3MBCA, 3.3 µH | Inductor for the 1.1 V core supply | C5832345 | |
 | U14, U15 | MS9280 | 10-bit converter, one per channel | C1509021 | |
+| U18 | MS9708 | 8-bit converter of the signal generator | C1509022 | |
 | U16 | MCP4728 | Sets channel position, trigger level and generator amplitude | C478093 | |
 | U17 | TLV3201 | Trigger comparator | C105188 | |
 | U2 | TP4056 | Battery charger | C16581 | |
@@ -354,7 +365,8 @@ The script treats every part as a box and lists any overlaps and the smallest ga
 - [ ] Check the screen pins with a multimeter and light it up
 - [ ] Measure the BNC connectors and the battery
 - [x] Schematic
-- [ ] Circuit board
+- [x] Part placement on the circuit board
+- [ ] Tracks on the circuit board
 - [ ] Printable case
 - [ ] Firmware
 - [ ] Test against a bench oscilloscope
