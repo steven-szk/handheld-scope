@@ -4,7 +4,7 @@
 
 <img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
-> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn, all parts are placed on the circuit board and the tracks are laid. The ground area is still missing, so the ground pads are not joined yet. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
+> **Status: early design.** So far this repo has a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn, all parts are placed on the circuit board, and the tracks and the ground areas are laid. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
 
 ## Contents
 
@@ -55,7 +55,7 @@ The goal is an oscilloscope small enough to hold in one hand that is still pleas
 
 | | |
 |---|---|
-| Case | 110 × 67 × 24 mm, 3D printed in two pieces (without the BNC connectors and feet) |
+| Case | 110 × 67 × 25 mm, 3D printed in two pieces (without the BNC connectors and feet) |
 | Circuit board | 100 × 60 mm, with one corner cut away for the knob and a slot for the screen ribbon |
 | Screen | Bare 3.5" panel, 84.9 × 55.4 mm, plugged straight into the circuit board |
 | Front | Screen, charging light, keys: CH1, CH2, RUN, AUTO, MODE, TRIG |
@@ -75,7 +75,7 @@ The screen has no metal bezel. A thin rim of the printed case covers its edge in
 
 Drawn from the layout of 30 December 2026: 253 parts on a four-layer board, 22 on the front and 231 on the back. Almost all small parts are on the back, which is the side meant for machine assembly. The power supplies sit together in one corner, away from the inputs. Labels in the tightest spots are only 0.4 to 0.6 mm high and may print unclearly.
 
-The tracks run on the front, the back and one inner layer. The other inner layer is kept free for the ground area. Signal tracks are 0.2 mm wide, and the main supply tracks are up to 0.8 mm wide, with narrower stretches between tight pads. All bends are 45 degrees. The rule check in JLC EDA, with its default rules, reports no errors except the ground pads that still wait for the ground area. The front picture shows the front tracks and the back picture the back tracks; the inner layer is not drawn.
+The tracks run on the front, the back and one inner layer. The other inner layer is one solid ground area without any tracks. The free space on the other three layers is filled with ground as well, and vias join all four layers. Signal tracks are 0.2 mm wide and supply tracks up to 0.8 mm. A supply track keeps one width from one branch point to the next and never gets wider again on its way to the parts. The clock for the two converters splits right next to the microcontroller, so each converter has its own line with its own series resistor (R501, R551). All bends are 45 degrees. The rule check in JLC EDA, with its default rules, reports no errors and no open connections. The front picture shows the copper on the front and the back picture the copper on the back; the two inner layers are not drawn.
 
 ## Keys
 
@@ -369,7 +369,7 @@ The script treats every part as a box and lists any overlaps and the smallest ga
 - [x] Schematic
 - [x] Part placement on the circuit board
 - [x] Tracks on the circuit board
-- [ ] Ground area on the circuit board
+- [x] Ground area on the circuit board
 - [ ] Printable case
 - [ ] Firmware
 - [ ] Test against a bench oscilloscope

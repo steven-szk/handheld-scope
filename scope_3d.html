@@ -14,7 +14,7 @@ p{margin:4px 0 0;color:#5b6068;font-size:14px}
 .bar button[aria-pressed=true]{background:#e2703a;border-color:#e2703a;color:#fff}
 </style>
 <h1>Handheld Scope</h1>
-<p>Drag to rotate, click a key to press it. Concept mock-up, 110 x 67 x 24 mm, two-piece case.</p>
+<p>Drag to rotate, click a key to press it. Concept mock-up, 110 x 67 x 25 mm, two-piece case.</p>
 <canvas id="v" role="img" aria-label="Handheld oscilloscope with a large screen on the left, a 25 mm knob lying sideways in a notch at the top right, six keys below the knob with CH1 and CH2 in the top row, a ribbed power slider on the left side and a small charging light above the screen"></canvas>
 <div class="bar">
 <button type="button" id="front">Front</button>
@@ -70,17 +70,17 @@ var OUT=[[0,0,6],[110,0,6],[110,38.6,2.5],[90,38.6,1.5],[90,67,2.5],[0,67,6]];
 var EY=51.9,KR=12.5,KZ=12,SW=44.5,SZ=15.3,DA=32,BT=23.5,UA=15,SD=20.5,BN=[16,39,62],SCR=[[5.3,5.3],[104.7,5.3],[5.3,61.7],[84.7,62.2]];
 
 // Shell: front and middle in one piece
-var fs=RP(OUT);fs.holes.push(RP([[10.15,6.13],[10.15,55.89],[84.39,55.89],[84.39,6.13]],THREE.Path));CAP(SH,fs,23.2,shell);
+var fs=RP(OUT);fs.holes.push(RP([[10.15,6.13],[10.15,55.89],[84.39,55.89],[84.39,6.13]],THREE.Path));CAP(SH,fs,24.2,shell);
 // The walls leave a gap at the slider and at the microSD slot; those two pieces follow below
 var LOW=[[0,SW-7],[0,0,6],[110,0,6],[110,SD-10],[108,SD-10],[108,2,4],[2,2,4],[2,SW-7]];
-[LOW,[[110,SD+10],[110,38.6,2.5],[90,38.6,1.5],[90,67,2.5],[0,67,6],[0,SW+7],[2,SW+7],[2,65,4],[88.2,65,1],[88.2,36.6,1],[108,36.6,1],[108,SD+10]]].forEach(function(w){EX(SH,RP(w),16.05,23.2,shell);});
+[LOW,[[110,SD+10],[110,38.6,2.5],[90,38.6,1.5],[90,67,2.5],[0,67,6],[0,SW+7],[2,SW+7],[2,65,4],[88.2,65,1],[88.2,36.6,1],[108,36.6,1],[108,SD+10]]].forEach(function(w){EX(SH,RP(w),16.05,24.2,shell);});
 // Pill outline, and extrusion along x for the left wall and the slider (shape is drawn in y, z)
 function pill(K,x,y,hl,r){var s=new (K||THREE.Shape)();s.absarc(x+hl-r,y,r,-Math.PI/2,Math.PI/2,false);s.absarc(x-hl+r,y,r,Math.PI/2,Math.PI*1.5,false);s.closePath();return s;}
 function EXX(p,s,x0,x1,m,b){var o={depth:x1-x0-2*(b||0),bevelEnabled:!!b,curveSegments:20};if(b)Object.assign(o,{bevelSize:b,bevelThickness:b,bevelOffset:-b,bevelSegments:3});
 var g=new THREE.Mesh(new THREE.ExtrudeGeometry(s,o),m);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));g.position.x=x0+(b||0);p.add(g);return g;}
-[[0,0.5,0.45],[0.5,2,0]].forEach(function(a){var w=RP([[SW-7.1,2],[SW+7.1,2],[SW+7.1,23.2],[SW-7.1,23.2]]);w.holes.push(pill(THREE.Path,SW,SZ,5.05+a[2],1.9+a[2]));EXX(SH,w,a[0],a[1],shell);});
+[[0,0.5,0.45],[0.5,2,0]].forEach(function(a){var w=RP([[SW-7.1,2],[SW+7.1,2],[SW+7.1,24.2],[SW-7.1,24.2]]);w.holes.push(pill(THREE.Path,SW,SZ,5.05+a[2],1.9+a[2]));EXX(SH,w,a[0],a[1],shell);});
 // microSD slot at the bottom of a 2 mm deep finger recess
-[[108,110,2,8,4],[106,108,11.4,6.6,0.9]].forEach(function(a){var w=RP([[SD-10.1,a[2]],[SD+10.1,a[2]],[SD+10.1,23.2],[SD-10.1,23.2]]);w.holes.push(pill(THREE.Path,SD,15.9,a[3],a[4]));EXX(SH,w,a[0],a[1],shell);});
+[[108,110,2,8,4],[106,108,11.4,6.6,0.9]].forEach(function(a){var w=RP([[SD-10.1,a[2]],[SD+10.1,a[2]],[SD+10.1,24.2],[SD-10.1,24.2]]);w.holes.push(pill(THREE.Path,SD,15.9,a[3],a[4]));EXX(SH,w,a[0],a[1],shell);});
 [LOW,[[9.6,67],[0,67,6],[0,SW+7],[2,SW+7],[2,65,4],[9.6,65]],
  [[110,SD+10],[110,38.6,2.5],[90,38.6,1.5],[90,EY-3.8],[88.2,EY-3.8],[88.2,36.6],[108,36.6,1],[108,SD+10]],
  [[90,EY+3.8],[90,67,2.5],[68.4,67],[68.4,65],[88.2,65,1],[88.2,EY+3.8]],
@@ -103,13 +103,13 @@ B(CV,[88.2,EY-3.6,1.9,90,EY+3.6,KZ-3.8],shell);
 SCR.forEach(function(c){post(SC,2.35,0.55,2,steel,c);post(SC,1.25,2,8,steel,c);post(SC,0.85,0.5,0.6,M(0x0c0d0f),c,6);post(FT,3.5,-1,0.45,dark,c);});
 
 // Bare GMT035-03 screen: metal back, white frame, glass
-B(IN,[2.7,3.3,20.4,87.62,58.72,20.7],metal);B(IN,[2.7,3.3,20.7,87.62,58.72,23.1],white);B(IN,[4.45,4.53,23,85.79,57.49,23.2],glass);
+B(IN,[2.7,3.3,21.4,87.62,58.72,21.7],metal);B(IN,[2.7,3.3,21.7,87.62,58.72,24.1],white);B(IN,[4.45,4.53,24,85.79,57.49,24.2],glass);
 // Its ribbon folds behind it, goes through a slot in the main board and into the socket on the back. Paths are drawn in x, z
 function RB(pts,y0,y1){var p=new THREE.SplineCurve(pts.map(function(a){return new THREE.Vector2(a[0],a[1]);})).getPoints(60),l=[],r=[];
 p.forEach(function(q,i){var a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],n=Math.hypot(b.x-a.x,b.y-a.y),u=-(b.y-a.y)/n*0.15,w=(b.x-a.x)/n*0.15;l.push([q.x+u,q.y+w]);r.unshift([q.x-u,q.y-w]);});
 var s=new THREE.Shape();l.concat(r).forEach(function(q,i){if(i)s.lineTo(q[0],q[1]);else s.moveTo(q[0],q[1]);});s.closePath();
 var g=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false}),gold);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,-1,0)));g.position.y=y1;IN.add(g);}
-RB([[4.6,22.5],[2.8,22.3],[2.35,21.4],[2.8,20.35],[4.6,20.2],[14.1,20.2]],9.01,50.31);RB([[14,20.2],[22,20.2],[28.6,20.1],[30.2,19.3],[32,16.6],[33.6,15.9],[36,15.85],[42,15.85]],20.63,41.13);
+RB([[4.6,23.5],[2.8,23.3],[2.35,22.4],[2.8,21.35],[4.6,21.2],[14.1,21.2]],9.01,50.31);RB([[14,21.2],[22,21.2],[28.4,21.1],[30,20.2],[32,16.7],[33.6,15.9],[36,15.85],[42,15.85]],20.63,41.13);
 B(IN,[39.6,17.58,15,45.6,44.18,16.9],white);B(IN,[43.4,18.2,14.8,45.7,43.56,15.3],dark);
 function tex(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);var t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
 // Draw text centred on its visible shape, not on the font's line height
@@ -126,22 +126,22 @@ t(GO?'RUN':'STOP',18,42,GO?'#7fe0a0':'#ff6b5e');t(ON[0]?'CH1 1 V':'CH1 off',130,
 // Battery level, worked out from the battery voltage
 var lv=0.8;c.strokeStyle='#9fb4c8';c.lineWidth=3;c.strokeRect(w-80,17,54,27);c.fillStyle='#9fb4c8';c.fillRect(w-24,25,5,11);c.fillStyle=lv>0.2?'#7fe0a0':'#ff6b5e';c.fillRect(w-75,22,44*lv,17);
 if(ON[0])t('3.000 kHz  3.00 Vpp',18,h-24,'#ffd24a');if(ON[1])t('3.000 kHz  3.30 Vpp',560,h-24,'#4fc3e8');}
-var SCN=PL(73.44,48.96,47.27,31.01,23.25,tex(1080,720,paint));
+var SCN=PL(73.44,48.96,47.27,31.01,24.25,tex(1080,720,paint));
 
 // Keys: translucent printed caps with engraved black names and one light under each, 1.3 mm travel. CH1 and CH2 are lower and wider.
 // CH1 lights yellow and CH2 blue while the channel is on, RUN orange while running; AUTO, MODE and TRIG flash white when pressed
 function rect(x,y,w,h,r,K){w/=2;h/=2;return RP([[x-w,y-h,r],[x+w,y-h,r],[x+w,y+h,r],[x-w,y+h,r]],K);}
-function glow(p,w,h,x,y,c){var m=PL(w,h,x,y,24.06,tex(192,192,function(g){var r=g.createRadialGradient(96,96,30,96,96,96);r.addColorStop(0,'rgba(255,255,255,0.8)');r.addColorStop(0.45,'rgba(255,255,255,0.28)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,192,192);}));
+function glow(p,w,h,x,y,c){var m=PL(w,h,x,y,25.06,tex(192,192,function(g){var r=g.createRadialGradient(96,96,30,96,96,96);r.addColorStop(0,'rgba(255,255,255,0.8)');r.addColorStop(0.45,'rgba(255,255,255,0.28)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,192,192);}));
 m.material.color.set(c);m.material.depthWrite=false;m.renderOrder=1;p.add(m);return m;}
 var EM=0.4;
 function lit(k,c){k.c=c;k.mat.color.set(c||0xc9ccce).multiplyScalar(c?0.62:1);k.mat.emissive.set(c||0);k.mat.emissiveIntensity=EM;k.halo.visible=!!c;k.halo.material.color.set(c||0);}
 var WARM=0xfff0d8,ORG=0xff8a3c,CC=[0xffb910,0x2f8fff],KP=[];
 [['CH1',0,32.1],['CH2',1,32.1],['RUN',0,22],['AUTO',1,22],['MODE',0,12.3],['TRIG',1,12.3]].forEach(function(d,i){
 var ch=i<2,x=[92.6,101.8][d[1]],y=d[2],w=7.8,h=ch?6.4:8.5,k={mat:M(0xc3c8cc,{roughness:0.45}),g:grp(G),cap:null};
-EX(k.g,rect(x,y,w+0.5,h+0.5,1.35),23.9,24.03,dark);k.halo=glow(k.g,w+9,h+9,x,y,WARM);k.up=grp(k.g);
-k.cap=new THREE.Mesh(new THREE.ExtrudeGeometry(rect(x,y,w,h,1.1),{depth:1.9,bevelEnabled:true,bevelSize:0.45,bevelThickness:0.45,bevelOffset:-0.45,bevelSegments:4,curveSegments:12}),k.mat);k.cap.position.z=23.35;k.up.add(k.cap);
-var t=PL(w,w/2,x,y,25.72,tex(512,256,function(c,W,H){c.fillStyle='#15171a';c.font='700 '+(ch?132:124)+'px sans-serif';mid(c,d[0],W/2,H/2);}));t.renderOrder=2;k.up.add(t);
-var q=x-0.6*d[1];B(IN,[q-2.95,y-3,18.5,q+2.95,y+3,22],dark);B(IN,[q-2.5,y-2.45,22,q+2.5,y+2.45,23.3],dark);B(IN,[q-1.6,y-4.75,18.5,q+1.6,y-3.15,19.6],white);
+EX(k.g,rect(x,y,w+0.5,h+0.5,1.35),24.9,25.03,dark);k.halo=glow(k.g,w+9,h+9,x,y,WARM);k.up=grp(k.g);
+k.cap=new THREE.Mesh(new THREE.ExtrudeGeometry(rect(x,y,w,h,1.1),{depth:1.9,bevelEnabled:true,bevelSize:0.45,bevelThickness:0.45,bevelOffset:-0.45,bevelSegments:4,curveSegments:12}),k.mat);k.cap.position.z=24.35;k.up.add(k.cap);
+var t=PL(w,w/2,x,y,26.72,tex(512,256,function(c,W,H){c.fillStyle='#15171a';c.font='700 '+(ch?132:124)+'px sans-serif';mid(c,d[0],W/2,H/2);}));t.renderOrder=2;k.up.add(t);
+var q=x-0.6*d[1];B(IN,[q-2.95,y-3,18.5,q+2.95,y+3,22],dark);B(IN,[q-2.5,y-2.45,22,q+2.5,y+2.45,24.3],dark);B(IN,[q-1.6,y-4.75,18.5,q+1.6,y-3.15,19.6],white);
 k.cap.userData.i=i;KP.push(k);});
 function chan(){KP.forEach(function(k,i){lit(k,i<2?(ON[i]?CC[i]:0):i===2&&GO?ORG:0);});
 var m=SCN.material.map;paint(m.image.getContext('2d'),1080,720);m.needsUpdate=true;}
@@ -160,7 +160,7 @@ var dot=new THREE.Mesh(new THREE.BoxGeometry(0.4,5,1.4),M(0xffffff));dot.positio
 
 // Connectors, labels, side openings, power lever
 BN.forEach(function(x,i){var m=[M(0xd9b23a),M(0x3a9ec2),orange][i];cyl(IN,6.2,2,metal,x,66,9.65);cyl(IN,7.2,1.2,m,x,67.6,9.65);cyl(IN,6.2,3,metal,x,69.6,9.65);cyl(IN,4.8,13,metal,x,76.5,9.65);cyl(IN,0.9,3.4,metal,x,79,9.65,'x').scale.set(1,3.4,1);});
-function TX(t,x,y,w,c,r){var m=PL(w,3.2,x,y,24.06,tex(Math.round(w*40),128,function(g,W,H){g.fillStyle=c||'#4a4d52';g.font='500 84px sans-serif';mid(g,t,W/2,H/2);}));if(r)m.rotation.z=r;}
+function TX(t,x,y,w,c,r){var m=PL(w,3.2,x,y,25.06,tex(Math.round(w*40),128,function(g,W,H){g.fillStyle=c||'#4a4d52';g.font='500 84px sans-serif';mid(g,t,W/2,H/2);}));if(r)m.rotation.z=r;}
 var LX=78.3,LY=61.45;TX('CH1',BN[0],LY,10,'#8f6f0c');TX('CH2',BN[1],LY,10,'#1f7391');TX('GEN',BN[2],LY,10,'#c2551f');TX('POWER',5.1,SW,13,0,Math.PI/2);TX('DATA',5.1,DA,11,0,Math.PI/2);TX('UART',5.1,UA,11,0,Math.PI/2);
 [DA,UA].forEach(function(y){B(SH,[-0.12,y-4.6,13.7,0.6,y+4.6,16.9],dark);});cyl(SH,0.8,0.8,dark,0.29,BT,15.3,'x');EXX(SH,pill(null,SD,15.9,6.6,0.9),106.2,107.7,dark);
 // Power slider: printed cap with ribs, moves 1.6 mm, drives the small switch behind it
@@ -168,9 +168,9 @@ var SL=grp(G);EXX(SL,pill(null,SW,SZ,4,1.7),-0.6,2.15,orange,0.35);B(SL,[2.15,SW
 [-1.75,0.8].forEach(function(a){B(SL,[2.85,SW+a,14.6,4.2,SW+a+0.95,17.4],orange);});B(SL,[3,SW-0.65,15.7,4.45,SW+0.65,16.7],white);
 [-2,-1,0,1,2].forEach(function(a){cyl(SL,0.27,2.3,orange,-0.6,SW+a,SZ,'z',16);});SL.position.y=-0.8;
 // Charging light: clear pill in the front, and a USB plug that shows while it is lit
-var LM=new THREE.MeshBasicMaterial({color:0xf6f7f8}),LG=EX(G,pill(null,LX,LY,2.5,0.8),19.6,24.1,LM);EX(G,pill(null,LX,LY,3,1.35),19.6,22,LM);
-var HL=PL(17,11,LX,LY,24.13,tex(170,110,function(c,w,h){c.scale(1,h/w);var g=c.createRadialGradient(w/2,w/2,4,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,255,255,0.75)');g.addColorStop(0.35,'rgba(255,255,255,0.3)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,w);}));HL.visible=false;HL.material.depthWrite=false;HL.renderOrder=1;
-PL(2.4,3.2,LX-4.6,LY,24.15,tex(96,128,function(c){c.fillStyle='#4a4d52';c.beginPath();[[56,6],[18,72],[44,72],[36,122],[78,50],[50,50]].forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.fill();})).renderOrder=2;
+var LM=new THREE.MeshBasicMaterial({color:0xf6f7f8}),LG=EX(G,pill(null,LX,LY,2.5,0.8),19.6,25.1,LM);EX(G,pill(null,LX,LY,3,1.35),19.6,23,LM);
+var HL=PL(17,11,LX,LY,25.13,tex(170,110,function(c,w,h){c.scale(1,h/w);var g=c.createRadialGradient(w/2,w/2,4,w/2,w/2,w/2);g.addColorStop(0,'rgba(255,255,255,0.75)');g.addColorStop(0.35,'rgba(255,255,255,0.3)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,w);}));HL.visible=false;HL.material.depthWrite=false;HL.renderOrder=1;
+PL(2.4,3.2,LX-4.6,LY,25.15,tex(96,128,function(c){c.fillStyle='#4a4d52';c.beginPath();[[56,6],[18,72],[44,72],[36,122],[78,50],[50,50]].forEach(function(p,i){if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.fill();})).renderOrder=2;
 var PG=grp(G);EXX(PG,pill(null,DA,SZ,6,3.1),-19,-0.5,dark,0.6);cyl(PG,1.8,40,dark,-39,DA,SZ,'x');PG.visible=false;
 
 // Main board and parts

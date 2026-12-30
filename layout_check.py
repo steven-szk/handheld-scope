@@ -1,4 +1,4 @@
-# Handheld scope layout v10, mm. x right, y up, z toward the user. Case outer 110 x 67 x 24.
+# Handheld scope layout v10, mm. x right, y up, z toward the user. Case outer 110 x 67 x 25.
 # Case is two pieces: SHELL (front and middle) and COVER (back), joined at z = 2 by four M2.5 x 6 screws under the feet.
 # The screen is a bare GMT035-03 (T350C9-C40-03-V2) panel. Its numbers come from datasheet/GMT035-03.pdf, page 5; some other sizes are estimates.
 # Its 40-pin ribbon folds behind the panel, passes through a slot in the main board and plugs into a socket on the back.
@@ -6,7 +6,7 @@ import math
 from collections import deque
 from itertools import combinations
 
-CW, CH, CT = 110, 67, 24                            # case
+CW, CH, CT = 110, 67, 25                            # case
 NX, NY = 90, 38.6                                   # knob notch: left edge and floor
 LX, LY = 2.7, 3.3                                   # corner of the screen, ribbon side on the left
 LW, LH, LD = 84.92, 55.42, 2.8                      # screen; the datasheet says 2.45 thick, a ruler on the real one said 2.7 to 2.8
