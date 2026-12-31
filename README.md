@@ -4,7 +4,7 @@
 
 <img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
-> **Status: design finished, nothing built yet.** This repo has the CAD files of the case, a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list. The circuit board is laid out and passes the rule check, and it is about to be ordered. There is no firmware yet and nothing has been measured. The figures below come from datasheets and calculations or are design targets.
+> **Status: circuit board ordered on 31 December 2026, nothing built yet.** This repo has the CAD files of the case, a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list. Five circuit boards (V1.2) are on order at JLCPCB, and two of them come with most parts of the back already soldered on. There is no firmware yet and nothing has been measured. The figures below come from datasheets and calculations or are design targets.
 
 ## Contents
 
@@ -22,6 +22,9 @@
 - [Power slider and charging light](#power-slider-and-charging-light)
 - [Two-piece case](#two-piece-case)
 - [CAD files](#cad-files)
+- [Machine assembly and hand soldering](#machine-assembly-and-hand-soldering)
+  - [Mounted by JLCPCB](#mounted-by-jlcpcb)
+  - [Soldered by hand](#soldered-by-hand)
 - [Parts by JLCPCB library](#parts-by-jlcpcb-library)
   - [Extended library: 32 part types](#extended-library-32-part-types)
     - [Front of the board](#front-of-the-board)
@@ -106,11 +109,11 @@ The screen has no metal bezel. A thin rim of the printed case covers its edge in
 |---|---|
 | <img src="images/board_front.png" width="400" alt="Drawing of the front of the circuit board: blue board with the six keys and their lights on the right, the flash chip, amplifiers and analog switches spread over the area behind the screen, and the slot for the screen ribbon left of the middle"> | <img src="images/board_back.png" width="400" alt="Drawing of the back of the circuit board: three BNC connectors along the top, the microcontroller turned by 45 degrees at the lower left, the two converters and the generator converter above it, the screen socket in the middle, and the power supplies, USB-C and the battery connector at the lower right"> |
 
-Pictures from JLC EDA, layout of 30 December 2026: 253 parts on a four-layer board, 22 on the front and 231 on the back. Almost all small parts are on the back, which is the side meant for machine assembly. The power supplies sit together in one corner, away from the inputs. Labels in the tightest spots are only 0.4 to 0.6 mm high and may print unclearly.
+Pictures from JLC EDA of the ordered board, V1.2: 253 parts on a four-layer board, 22 on the front and 231 on the back. Almost all small parts are on the back, which is the side that goes through [machine assembly](#machine-assembly-and-hand-soldering). The power supplies sit together in one corner, away from the inputs. Labels in the tightest spots are only 0.4 to 0.6 mm high and may print unclearly.
 
 Eight test points on the back carry +5V, +3V3, +5VA, +3V3A, −5VA, VBAT, +1V1 and GND, so every supply can be measured before the case is closed. The battery connector J1 is marked with + and −. There is no protection against a reversed battery, and battery plugs are not all wired the same way, so check the plug with a multimeter before the first use.
 
-The tracks run on the front, the back and one inner layer. The other inner layer is one solid ground area without any tracks. The free space on the other three layers is filled with ground as well, and vias join all four layers. Signal tracks are 0.2 mm wide and supply tracks up to 0.8 mm. A supply track keeps one width from one branch point to the next and never gets wider again on its way to the parts. The clock for the two converters splits right next to the microcontroller, so each converter has its own line with its own series resistor (R501, R551). All bends are 45 degrees. The rule check in JLC EDA, with its default rules, reports no errors and no open connections. The front picture shows the copper on the front and the back picture the copper on the back; the two inner layers are not drawn.
+The tracks run on the front, the back and one inner layer. The other inner layer is one solid ground area without any tracks. The free space on the other three layers is filled with ground as well, and vias join all four layers. Signal tracks are 0.2 mm wide and supply tracks up to 0.8 mm. A supply track keeps one width from one branch point to the next and never gets wider again on its way to the parts. The clock for the two converters splits right next to the microcontroller, so each converter has its own line with its own series resistor (R501, R551). All bends are 45 degrees. The coil of the 1.1 V core supply (L5) and its capacitors sit right next to the microcontroller, and the copper around the coil and its switching track is removed on all four layers. The rule check in JLC EDA, with its default rules, reports no errors and no open connections. The front picture shows the copper on the front and the back picture the copper on the back; the two inner layers are not drawn.
 
 ## Keys
 
@@ -282,9 +285,57 @@ Overlaps were checked in the CAD model, also with the keys, the slider and the k
 
 The USB-C socket now reaches the outside of the case, so the plastic body of the plug stays outside.
 
+## Machine assembly and hand soldering
+
+The order is for five boards. JLCPCB mounts parts on two of them, on the back only, and the other three come bare. Of the 253 parts on a board, the machine places 219 and 34 are soldered by hand.
+
+| | Mounted by JLCPCB | Soldered by hand |
+|---|---|---|
+| Back | 219 parts, 56 types | 12 parts, 9 types |
+| Front | None | 22 parts, 11 types |
+| **Total** | **219 parts, 56 types** | **34 parts, 20 types** |
+
+### Mounted by JLCPCB
+
+All on the back. The part numbers are in the [parts lists](#parts-by-jlcpcb-library) below.
+
+| Group | Ref |
+|---|---|
+| Microcontroller with crystal and coil | U1, X1, L5 |
+| Converters | U14, U15, U16, U18 |
+| Trigger comparator | U17 |
+| Power supplies | U2–U6, Q2, D3, D7, D8, L3, L4 |
+| Input protection | D9–D12 |
+| Connectors | J2 (USB-C), J7 (screen) |
+| Resistors and capacitors | All 194 |
+
+### Soldered by hand
+
+| Side | Ref | Part | Why it was left out |
+|---|---|---|---|
+| Back | J4–J6 | BNC connectors | Through-hole |
+| Back | SW9 | Knob encoder | Through-hole |
+| Back | SW1 | BOOT button | Through-hole |
+| Back | SW2 | Power slider switch | Not possible in JLCPCB's economic assembly, large pads |
+| Back | J1 | Battery connector | Large pads |
+| Back | F1 | Resettable fuse, 1206 | Large pads |
+| Back | L2 | Inductor for the boost converter | Large pads |
+| Back | CT1, CT2 | Trimmers for the input dividers | Large pads |
+| Back | U23 | Port expander, 28 pins | Wide pin spacing, 1.27 mm |
+| Front | U7 | Flash memory | Front side is not machine assembled |
+| Front | U10, U12, U19 | Amplifiers | Same |
+| Front | U11, U13 | Analog switches | Same |
+| Front | K1, K2 | Coupling switches | Same |
+| Front | SW3–SW8 | The six keys | Same |
+| Front | D14–D19 | Key lights | Same |
+| Front | D5 | Charging light | Same |
+| Front | D13 | Surge protection, optional | Same |
+
+A board does nothing useful straight from the factory: without SW2 and L2 there is no 5 V supply, and without U7 there is no memory for the firmware.
+
 ## Parts by JLCPCB library
 
-JLCPCB charges a fee for every *extended* part type it has to load, 20 yuan per type and order at the time of writing, and none for *basic* parts. The classes below come from the part data in the schematic (December 2026) and can change, so check them again when ordering. The C numbers are LCSC part numbers.
+JLCPCB charges a fee for every *extended* part type it has to load, 20 yuan per type and order at the time of writing, and none for *basic* parts. The classes below come from the part data in the schematic (December 2026) and can change. The C numbers are LCSC part numbers.
 
 ### Extended library: 32 part types
 
@@ -309,7 +360,7 @@ The front is the side with the screen and the keys. The sides come from the boar
 
 #### Back of the board
 
-22 part types. A ✅ under *By hand* marks the 10 types that are easy to solder with an iron: through-hole parts, or parts with large pads that stay visible. Leaving them out of the JLCPCB assembly saves about 200 yuan in fees per order. The other 12 have fine or hidden pins, or are very small, so they are better left to the machine.
+22 part types. A ✅ under *By hand* marks the 9 types that were left out of the JLCPCB assembly. They are easy to solder with an iron: through-hole parts, or parts with large pads that stay visible. This saves about 180 yuan in fees. The other 13 are mounted by JLCPCB.
 
 | Ref | Part | Use | LCSC | By hand |
 |---|---|---|---|:---:|
@@ -321,11 +372,11 @@ The front is the side with the screen and the keys. The sides come from the boar
 | **F1** | **SMD1206P010TF, 100 mA** | Resettable fuse at the generator output | C20981 | ✅ |
 | **L2** | **FXL0420-4R7-M, 4.7 µH** | Inductor for the boost converter | C167208 | ✅ |
 | **CT1, CT2** | **STC3MA06-T1, 2–6 pF** | Trimmers for the input dividers | C22468120 | ✅ |
-| **D10, D12** | **BAT54S** | Protects the converter inputs | C47546 | ✅ |
 | **U23** | **MCP23017-E/SO** | Port expander for keys, lights and analog switches | C47023 | ✅ |
+| D10, D12 | BAT54S | Protects the converter inputs | C47546 | |
 | U1 | RP2350B | Microcontroller | C42415655 | |
 | X1 | ABM8-272-T3, 12 MHz | Crystal for the microcontroller | C20625731 | |
-| L5 | FTC201610S3R3MBCA, 3.3 µH | Inductor for the 1.1 V core supply | C5832345 | |
+| L5 | AOTA-B201610S3R3-101-T, 3.3 µH | Inductor for the 1.1 V core supply | C42411119 | |
 | U14, U15 | MS9280 | 10-bit converter, one per channel | C1509021 | |
 | U18 | MS9708 | 8-bit converter of the signal generator | C1509022 | |
 | U16 | MCP4728 | Sets channel position, trigger level and generator amplitude | C478093 | |
@@ -336,7 +387,7 @@ The front is the side with the screen and the keys. The sides come from the boar
 | J2 | GT-USB-7004B | USB-C connector | C5368946 | |
 | J7 | FPC-05FB-40PH20 | 40-pin screen socket | C2856837 | |
 
-The TP4056 is listed as a *preferred* extended part, which may be free of the fee.
+The order was charged the fee for 12 of these 13 types. The free one is most likely the TP4056, which is listed as a *preferred* extended part.
 
 ### Basic library
 
@@ -427,7 +478,8 @@ The script treats every part as a box and lists any overlaps and the smallest ga
 - [x] Tracks on the circuit board
 - [x] Ground area on the circuit board
 - [x] CAD model of the case and print files
-- [ ] Order the circuit board
+- [x] Order the circuit board
+- [ ] Solder the remaining 34 parts by hand and measure the supplies at the test points
 - [ ] Fit the back cover to the real battery
 - [ ] Print the case and try it with the real parts
 - [ ] Firmware
