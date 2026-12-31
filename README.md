@@ -4,12 +4,13 @@
 
 <img src="images/hero.png" width="720" alt="3D mock-up of a beige handheld oscilloscope. The screen shows a yellow sine wave and a blue square wave. Three BNC connectors stand on top, an orange knob lies on its side in a notch at the top right, six keys sit below it with CH1 lit yellow, CH2 lit blue and RUN lit orange, an orange power slider is on the left side, and a small charging light sits above the screen.">
 
-> **Status: early design.** So far this repo has the CAD files of the case, a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list from the schematic. The schematic is drawn, all parts are placed on the circuit board, and the tracks and the ground areas are laid. There is no firmware yet, and nothing has been built or measured. All performance figures below are design targets. The pictures and the 3D mock-up show an earlier version that still had a second USB-C port and a microSD slot.
+> **Status: design finished, nothing built yet.** This repo has the CAD files of the case, a 3D mock-up, a script that checks whether the parts fit, the pin tables, the power supplies and the parts list. The circuit board is laid out and passes the rule check, and it is about to be ordered. There is no firmware yet and nothing has been measured. The figures below come from datasheets and calculations or are design targets.
 
 ## Contents
 
 - [Why](#why)
 - [Planned features](#planned-features)
+- [Specifications](#specifications)
 - [Layout](#layout)
 - [Circuit board](#circuit-board)
 - [Keys](#keys)
@@ -48,11 +49,42 @@ The goal is an oscilloscope small enough to hold in one hand that is still pleas
 - **Power slider** on the left side. The charger sits ahead of it, so the battery still charges while the scope is off
 - **RGB charging light** above the screen: red while charging, green when full. The charger chip drives it, so it also works while the scope is off
 
+## Specifications
+
+Worked out from the final schematic and the datasheets. Nothing here has been measured yet, and the values marked with * also depend on firmware that is not written.
+
+| Oscilloscope | |
+|---|---|
+| Channels | 2, sampled at the same moment, one MS9280 converter each |
+| Sampling rate* | Up to 35 MS/s on each channel, also with both on |
+| Resolution | 10 bit (1024 steps), about 7.5 to 8 effective bits by the converter datasheet |
+| Analog bandwidth (−3 dB) | About 6 MHz in the two large ranges and 4.5 MHz in the two small ones, calculated |
+| Input ranges with a 1X probe | About 40, 11, 4 and 1.1 V peak to peak, ten times as much with a 10X probe |
+| Smallest step | About 1.1 mV with a 1X probe |
+| Input | 1 MΩ, roughly 15 pF, AC or DC coupling |
+| Raw data rate | 350 Mbit/s per channel, 700 Mbit/s for both |
+| Memory* | About 100,000 points per channel, 2.9 ms at full speed |
+| Trigger* | Hardware comparator on CH1 or CH2 with adjustable level, rising or falling edge |
+
+| Signal generator | |
+|---|---|
+| Resolution | 8 bit, MS9708 converter |
+| Sine wave* | Up to about 1 MHz; the output filter ends at about 3.8 MHz (−3 dB), calculated |
+| Output | Design target 5 V peak to peak without load, 47 Ω in series, resettable fuse |
+
+| Other | |
+|---|---|
+| Processor | RP2350B, two cores, 520 KB memory, 16 MB flash |
+| Screen* | 480 × 320, 8-bit parallel bus, target 50 pictures per second |
+| USB | USB-C, full speed, 12 Mbit/s |
+
+USB is much slower than the converters, so a computer gets finished recordings and not every sample live.
+
 ## Layout
 
 | Front | Inside |
 |---|---|
-| <img src="images/front.png" width="400" alt="Front view with the screen on the left, six keys on the right and the knob above them"> | <img src="images/inside.png" width="400" alt="See-through view from the left showing the battery, circuit board, USB-C ports and screen"> |
+| <img src="images/front.png" width="400" alt="Front view with the screen on the left, six keys on the right and the knob above them"> | <img src="images/inside.png" width="400" alt="See-through view from the left showing the circuit board, USB-C port, power switch and screen"> |
 
 | | |
 |---|---|
@@ -72,9 +104,11 @@ The screen has no metal bezel. A thin rim of the printed case covers its edge in
 
 | Front | Back |
 |---|---|
-| <img src="images/board_front.png" width="400" alt="Drawing of the front of the circuit board: the six keys with their lights on the right, the flash chip, amplifiers and analog switches spread over the area behind the screen, and the slot for the screen ribbon left of the middle"> | <img src="images/board_back.png" width="400" alt="Drawing of the back of the circuit board: three BNC connectors along the top, the microcontroller turned by 45 degrees at the lower left, the two converters and the generator converter above it, the screen socket in the middle and the power supplies at the lower right"> |
+| <img src="images/board_front.png" width="400" alt="Drawing of the front of the circuit board: blue board with the six keys and their lights on the right, the flash chip, amplifiers and analog switches spread over the area behind the screen, and the slot for the screen ribbon left of the middle"> | <img src="images/board_back.png" width="400" alt="Drawing of the back of the circuit board: three BNC connectors along the top, the microcontroller turned by 45 degrees at the lower left, the two converters and the generator converter above it, the screen socket in the middle, and the power supplies, USB-C and the battery connector at the lower right"> |
 
-Drawn from the layout of 30 December 2026: 253 parts on a four-layer board, 22 on the front and 231 on the back. Almost all small parts are on the back, which is the side meant for machine assembly. The power supplies sit together in one corner, away from the inputs. Labels in the tightest spots are only 0.4 to 0.6 mm high and may print unclearly.
+Pictures from JLC EDA, layout of 30 December 2026: 253 parts on a four-layer board, 22 on the front and 231 on the back. Almost all small parts are on the back, which is the side meant for machine assembly. The power supplies sit together in one corner, away from the inputs. Labels in the tightest spots are only 0.4 to 0.6 mm high and may print unclearly.
+
+Eight test points on the back carry +5V, +3V3, +5VA, +3V3A, −5VA, VBAT, +1V1 and GND, so every supply can be measured before the case is closed. The battery connector J1 is marked with + and −. There is no protection against a reversed battery, and battery plugs are not all wired the same way, so check the plug with a multimeter before the first use.
 
 The tracks run on the front, the back and one inner layer. The other inner layer is one solid ground area without any tracks. The free space on the other three layers is filled with ground as well, and vias join all four layers. Signal tracks are 0.2 mm wide and supply tracks up to 0.8 mm. A supply track keeps one width from one branch point to the next and never gets wider again on its way to the parts. The clock for the two converters splits right next to the microcontroller, so each converter has its own line with its own series resistor (R501, R551). All bends are 45 degrees. The rule check in JLC EDA, with its default rules, reports no errors and no open connections. The front picture shows the copper on the front and the back picture the copper on the back; the two inner layers are not drawn.
 
@@ -90,13 +124,13 @@ The tracks run on the front, the back and one inner layer. The other inner layer
 | RUN | Start or stop | Orange while running |
 | AUTO, MODE, TRIG | Automatic setup, change mode, trigger | A short white flash when pressed |
 
-The menu opens with a press on the knob. The caps will be 3D printed in translucent plastic, with the names engraved and filled in black.
+The menu opens with a press on the knob. The caps will be 3D printed in translucent plastic, with the names engraved and filled in black. RUN, AUTO, MODE and TRIG are square, 7.6 × 7.6 mm, and CH1 and CH2 are 7.6 × 5.4 mm.
 
 ## Screen
 
 The screen is a bare **GMT035-03** panel (full name T350C9-C40-03-V2) made by GoldenMorning: 3.5", 480 × 320, IPS according to its datasheet, no touch panel. It is sold on blue breakout boards labelled ST7796, and the panel can be taken off that board. The model name is printed on the ribbon.
 
-<img src="images/ribbon.png" width="560" alt="Back view with the cover and battery removed. The gold screen ribbon comes through a slot in the circuit board and plugs into a white 40-pin socket next to the microcontroller.">
+<img src="images/ribbon.png" width="560" alt="Back view with the cover and battery removed. The gold screen ribbon comes through a slot in the blue circuit board and plugs into a white 40-pin socket.">
 
 The ribbon folds behind the panel, comes through a slot in the circuit board and plugs into a 40-pin socket on the back, so it can be connected after the board is in place. The contacts then face the back cover.
 
@@ -225,13 +259,13 @@ The slider is a printed cap that moves a small surface-mount switch behind the c
 
 The front and the side walls are one printed piece, and the back cover is the other. Four M2.5 × 6 mm hex socket button head screws go through the cover into brass threaded inserts in the front piece. Each screw is hidden under a 7 mm rubber foot that sits in a shallow recess, so peel off the feet to open the case.
 
-The slots for the BNC connectors and the knob shaft are open toward the back. The screen goes in first, tilted, then the power slider. The finished circuit board drops straight in while the screen ribbon is guided through its slot, and the ribbon is plugged in from the back. The battery goes in last. Posts on the cover press on the back of the board, and a strip of foam is needed between the board and the screen.
+The slots for the BNC connectors, the USB-C port and the knob shaft are open toward the back, and the cover closes them. The screen goes in first, tilted, then the power slider. The finished circuit board goes in at a slight angle, right side first, while the screen ribbon is guided through its slot, and the ribbon is plugged in from the back. The battery goes in last. Posts on the cover press on the back of the board, and a strip of foam is needed between the board and the screen.
 
 ## CAD files
 
 | Front | Back |
 |---|---|
-| <img src="images/cad_front.png" width="400" alt="CAD model from the front: beige case, three BNC connectors on top, orange knob at the top right, low and wide CH1 and CH2 keys above four upright keys"> | <img src="images/cad_back.png" width="400" alt="CAD model from the back: plain cover with four round rubber feet, and the power slider, USB-C opening and BOOT pinhole on the side"> |
+| <img src="images/cad_front.png" width="400" alt="CAD model from the front: beige case, three BNC connectors on top, orange knob at the top right, low CH1 and CH2 keys above four square keys"> | <img src="images/cad_back.png" width="400" alt="CAD model from the back: plain cover with four round rubber feet, and the power slider, USB-C opening and BOOT pinhole on the side"> |
 
 The `cad` folder holds the case and all other parts, drawn in SolidWorks 2024. Open `cad/Handheld_scope.SLDASM` for the whole device.
 
@@ -242,7 +276,11 @@ The `cad` folder holds the case and all other parts, drawn in SolidWorks 2024. O
 | `cad/bought` | Screws, threaded inserts, rubber feet, screen and battery |
 | `cad/pcb` | The circuit board and its components, exported from JLCEDA |
 
-Overlaps were checked in the CAD model, also with the keys, the slider and the knob moved and while the board, the screen and the cover go in. Nothing has been printed yet. The battery model, 60 × 40 × 6 mm, is only a guess. The USB-C opening is 11.4 × 6 mm, and the plastic body of the plug has to fit through it, so measure your cable before printing.
+Overlaps were checked in the CAD model, also with the keys, the slider and the knob moved and while the board, the screen and the cover go in. Nothing has been printed yet.
+
+**Do not print the back cover yet.** The battery now planned is the FLY.984065 (3.7 V, 3000 mAh, LCSC C5358465, 65 × 40 × 9.8 mm, with a two-pin plug). The model in the CAD files is still an older guess of 60 × 40 × 6 mm, and the four corner ribs that hold it are too close together for the new battery. By the drawings about 67.5 mm of length is free, so it is a tight fit. The ribs will move once the real battery has been measured.
+
+The USB-C socket now reaches the outside of the case, so the plastic body of the plug stays outside.
 
 ## Parts by JLCPCB library
 
@@ -261,7 +299,7 @@ The front is the side with the screen and the keys. The sides come from the boar
 | U10, U12, U19 | OPA2810IDR | Amplifiers for both channels and the generator | C1849413 |
 | U11, U13 | 74HC4053D | Gain and trigger source switches | C5647 |
 | K1, K2 | TLP172GM | AC/DC coupling switches | C261926 |
-| D13 | SMAJ5.0CA | Surge protection at the generator output | C908809 |
+| D13 | SMAJ5.0CA | Surge protection at the generator output, optional | C908809 |
 | D5 | S4-3528RGBTA-A | Charging light | C2827321 |
 | D14 | XL-3216UYC, yellow | CH1 light | C965824 |
 | D15 | XL-3216UBC, blue | CH2 light | C965827 |
@@ -295,7 +333,7 @@ The front is the side with the screen and the keys. The sides come from the boar
 | U2 | TP4056 | Battery charger | C16581 | |
 | U4 | MT3608 | 5 V boost converter | C84817 | |
 | U6 | TPS60400 | Makes −5 V | C9839 | |
-| J2 | TYPE-C-31-M-12 | USB-C connector | C165948 | |
+| J2 | GT-USB-7004B | USB-C connector | C5368946 | |
 | J7 | FPC-05FB-40PH20 | 40-pin screen socket | C2856837 | |
 
 The TP4056 is listed as a *preferred* extended part, which may be free of the fee.
@@ -371,7 +409,7 @@ Download this repo and open `scope_3d.html` in a browser. You can rotate the mod
 python layout_check.py
 ```
 
-The script treats every part as a box and lists any overlaps and the smallest gaps. It also checks that the screen, the board and the back cover can be put in from the back. It needs only Python 3. The screen size comes from its datasheet, with 2.8 mm allowed for the thickness instead of 2.45 mm because the real panel measured 2.7 to 2.8 mm with a ruler. Some other sizes, such as the battery, are still estimates.
+The script treats every part as a box and lists any overlaps and the smallest gaps. It also checks that the screen, the board and the back cover can be put in from the back. It needs only Python 3. The screen size comes from its datasheet, with 2.8 mm allowed for the thickness instead of 2.45 mm because the real panel measured 2.7 to 2.8 mm with a ruler. The board parts are placed as on the finished layout. The battery size comes from its datasheet.
 
 ## Safety
 
@@ -389,6 +427,8 @@ The script treats every part as a box and lists any overlaps and the smallest ga
 - [x] Tracks on the circuit board
 - [x] Ground area on the circuit board
 - [x] CAD model of the case and print files
+- [ ] Order the circuit board
+- [ ] Fit the back cover to the real battery
 - [ ] Print the case and try it with the real parts
 - [ ] Firmware
 - [ ] Test against a bench oscilloscope
